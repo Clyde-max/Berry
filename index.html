@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Berry — personal AI assistant</title>
-<meta name="claude:search" content="Berry is a calm, minimal personal AI assistant with a soft glowing orb, in the style of a phone voice assistant, on a light frosted-glass background. Pick an expert mode such as business, stocks, technology, design or code and talk or type to a specialist. Business and stocks modes add a Markets tab with live quotes, a watchlist and price charts; Extras includes a school inventory tracker with items, stock levels, loans and CSV import and export. Background tasks accept follow-up questions (in the claude.ai version), replies can be in English, Hindi or Hinglish, and spoken replies come in over a dozen accents. An example school can be loaded to try it out.">
+<meta name="claude:search" content="Berry is a calm, minimal personal AI assistant with a soft glowing orb, in the style of a phone voice assistant, on a light frosted-glass background. Pick an expert mode such as business, stocks, technology, design or code and talk or type to a specialist. Business and stocks modes add a Markets tab with live quotes, a watchlist and price charts; Extras includes a school inventory tracker with items, stock levels, loans and CSV import and export. Background tasks accept follow-up questions, replies can be in English, Hindi or Hinglish, and spoken replies come in over a dozen accents. An example school can be loaded to try it out.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -251,7 +251,7 @@ textarea::placeholder{color:var(--dim)}
       <div class="mkGrid">
         <div class="pane">
           <div class="qh"><h3 id="qSym">—</h3><span class="nm" id="qName"></span></div>
-          <div class="qp"><b id="qPx">—</b><span id="qCh"></span><button class="sm" id="qSay" type="button" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6"/></svg>Read aloud</button></div>
+          <div class="qp"><b id="qPx">—</b><span id="qCh"></span></div>
           <div class="rng" id="rng"></div>
           <div class="chart" id="chart"></div>
           <p class="fine" id="chCap" style="margin-top:8px"></p>
@@ -385,21 +385,17 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;background:none}
 <dialog id="dlg">
   <div class="dh"><h2>Settings</h2><button class="ib" id="dlgClose" aria-label="Close settings"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="db">
-    <div id="apiSet" hidden>
-      <h3>Live prices (Google Finance)</h3>
-      <label class="fr">Google Sheet link — “Publish to web” as CSV<input type="url" id="sSheet" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv"></label>
-      <p class="fine">Prices come from Google Finance through your own Google Sheet (=GOOGLEFINANCE formulas), so you choose and maintain the stocks there. This link is saved only in this browser; to show it to every visitor, paste it into SHEET_CSV at the top of the script in index.html. </p>
-    </div>
     <h3>Identity</h3>
+    <label class="fr" id="gemRow" hidden>Google Gemini key (free)<input type="password" id="sGem" autocomplete="off" placeholder="Paste your key from aistudio.google.com/apikey"><span class="fine">Saved only in this browser. To let every visitor get answers, paste it into GEMINI_KEY in index.html.</span></label>
     <label class="fr">Assistant name<input type="text" id="sName" maxlength="24"></label>
     <label class="fr">What should Berry call you?<input type="text" id="sUser" maxlength="40" placeholder="Your name"></label>
-    <label class="fr ai">Reply language<select id="sLang"><option value="auto">Auto — match the language I write in</option><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option><option value="hinglish">Hinglish</option><option value="gu">ગુજરાતી (Gujarati)</option><option value="mr">मराठी (Marathi)</option></select></label>
-    <label class="fr ai">Answer length<select id="sLen"><option value="brief">Brief</option><option value="balanced">Balanced</option><option value="detailed">Detailed</option></select></label>
-    <h3 class="ai">Custom specialist mode</h3>
-    <label class="fr ai">Mode name<input type="text" id="sCName" maxlength="24" placeholder="e.g. Real estate"></label>
-    <label class="fr ai">Field and persona<textarea id="sCField" maxlength="400" placeholder="e.g. A veteran real-estate investor covering buying, renting, financing and valuation"></textarea></label>
+    <label class="fr">Reply language<select id="sLang"><option value="auto">Auto — match the language I write in</option><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option><option value="hinglish">Hinglish</option></select></label>
+    <label class="fr">Answer length<select id="sLen"><option value="brief">Brief</option><option value="balanced">Balanced</option><option value="detailed">Detailed</option></select></label>
+    <h3>Custom specialist mode</h3>
+    <label class="fr">Mode name<input type="text" id="sCName" maxlength="24" placeholder="e.g. Real estate"></label>
+    <label class="fr">Field and persona<textarea id="sCField" maxlength="400" placeholder="e.g. A veteran real-estate investor covering buying, renting, financing and valuation"></textarea></label>
     <h3>Voice</h3>
-    <label class="ck ai" id="spkRow"><input type="checkbox" id="sSpeak">Speak replies aloud, sentence by sentence</label>
+    <label class="ck" id="spkRow"><input type="checkbox" id="sSpeak">Speak replies aloud, sentence by sentence</label>
     <label class="fr" id="engRow">Voice type<select id="sEng"><option value="claude">Natural voice (Claude)</option><option value="accent">Accent voices (built into your device)</option></select></label>
     <div id="accSet">
       <label class="fr">Accent<select id="sAccent"></select></label>
@@ -411,7 +407,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;background:none}
       <label class="fr">Speaking pace <span id="rateV">1.00×</span><input type="range" id="sRate" min="0.7" max="1.5" step="0.05"></label>
     </div>
     <label class="ck" id="autoRow"><input type="checkbox" id="sAuto">Send automatically when I finish speaking</label>
-    <p class="fine" id="micNote">Voice input works in Chrome, Edge and the Claude desktop app. The always-listening “Berry” wake word runs in the desktop version.</p>
+    <p class="fine" id="micNote">Voice input works in Chrome, Edge and the Claude desktop app. The always-listening “Hey Berry” wake word runs in the desktop version.</p>
     <h3>Shortcuts</h3>
     <p class="fine">Alt+1–9 switch modes · Alt+M voice · / focus the message box · Esc stop</p>
   </div>
@@ -509,31 +505,29 @@ const mode=()=>mById(S.mode);
 const NM=()=>S.set.name||'Berry';
 
 /* ---------------- capabilities / transport ---------------- */
+const use=n=>{try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
 
-/* ---------------- GitHub Pages / standalone mode ----------------
-   Outside claude.ai and outside the desktop app there is no AI here (no API is used), so Berry runs as a
-   dashboard: live prices from Google Finance through your own published Google Sheet, the school
-   inventory saved in this browser, and the free accent voices built into the device. */
-const DIRECT=!DESK&&!(window.claude&&window.claude.use);
-/* Paste your Google Sheet's "Publish to web → CSV" link between the quotes so every visitor sees your prices.
-   (You can also paste it in Settings, which saves it only in that browser.) */
-const SHEET_CSV='';
-const sheetURL=()=>{try{return localStorage.getItem('berry.sheet')||SHEET_CSV}catch(e){return SHEET_CSV}};
-const use=n=>{if(DIRECT)return Promise.resolve(null);
- try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
-/* Google Finance symbols ↔ google.com/finance links */
-const gfLink=sym=>{const m=String(sym).match(/^([^:]+):(.+)$/);return 'https://www.google.com/finance/quote/'+(m?encodeURIComponent(m[2])+':'+encodeURIComponent(m[1]):encodeURIComponent(sym))};
-async function sheetQuotes(){const url=sheetURL();if(!url)throw{code:'no_sheet',message:'Add your Google Sheet link in Settings to show live prices (see the setup guide in README.md).'};
- if(!/^https:\/\/docs\.google\.com\/spreadsheets\//.test(url))throw{message:'That doesn\'t look like a Google Sheets “Publish to web” CSV link.'};
- const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now());if(!r.ok)throw{message:'Couldn\'t read the Google Sheet. Check it is published to the web as CSV.'};
- const rows=parseCSV(await r.text());if(rows.length<2)throw{message:'The Google Sheet has no rows yet.'};
- const H=rows[0].map(h=>h.trim().toLowerCase());const col=(...n)=>H.findIndex(h=>n.some(x=>h===x||h.startsWith(x)));
- const C={symbol:col('symbol','ticker'),name:col('name'),price:col('price'),change:col('change'),change_pct:col('change %','change%','changepct'),currency:col('currency'),high:col('day high','high'),low:col('day low','low'),week52_high:col('52w high','high52'),week52_low:col('52w low','low52'),pe:col('p/e','pe'),market_cap:col('market cap','marketcap'),volume:col('volume'),as_of:col('updated','tradetime','time')};
- if(C.symbol<0||C.price<0)throw{message:'The sheet needs at least “Symbol” and “Price” columns.'};
- const g=(r,k)=>C[k]>=0?(r[C[k]]||'').trim():'';
- return{quotes:rows.slice(1).filter(r=>g(r,'symbol')).map(r=>({symbol:g(r,'symbol'),name:g(r,'name'),price:num(g(r,'price')),change:num(g(r,'change')),change_pct:num(g(r,'change_pct')),currency:g(r,'currency'),high:num(g(r,'high')),low:num(g(r,'low')),week52_high:num(g(r,'week52_high')),week52_low:num(g(r,'week52_low')),pe:num(g(r,'pe')),market_cap:num(g(r,'market_cap')),volume:num(g(r,'volume')),as_of:g(r,'as_of')}))}}
-
-const sampleP=DESK?Promise.resolve(null):use('sample');
+/* Outside claude.ai and the desktop app, Berry answers with Google Gemini (free tier).
+   Paste your free key from https://aistudio.google.com/apikey between the quotes so every visitor gets answers. */
+const GEMINI_KEY='';
+const GEMINI_MODEL='gemini-flash-latest';
+const gKey=()=>{try{return localStorage.getItem('berry.gemini')||GEMINI_KEY}catch(e){return GEMINI_KEY}};
+const gemini={limits:async()=>({webSearch:true}),
+ async __call(input,opts){opts=opts||{};const key=gKey();if(!key)throw{message:'Berry needs a free Google Gemini key to answer here. Add it in Settings (see README.md).'};
+  const msgs=typeof input==='string'?[{role:'user',content:input}]:input;
+  const body={contents:msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:typeof m.content==='string'?m.content:JSON.stringify(m.content)}]}))};
+  if(opts.webSearch)body.tools=[{google_search:{}}];
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:streamGenerateContent?alt=sse`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body),signal:opts.signal});
+  if(!r.ok){let t='';try{t=(await r.json()).error.message}catch(e){}if(r.status===429)throw{code:'rate_limited'};if(r.status===400&&/API key/i.test(t))throw{message:'That Gemini key was not accepted. Check it in Settings.'};throw{message:'Gemini error: '+(t||r.status)}}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='';const src=[],seen=new Set();
+  for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+   while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;let j;try{j=JSON.parse(line.slice(5))}catch(e){continue}
+    const c=(j.candidates||[])[0]||{};for(const pt of (c.content&&c.content.parts)||[])if(pt.text&&!pt.thought)text+=pt.text;
+    for(const g of (c.groundingMetadata&&c.groundingMetadata.groundingChunks)||[])if(g.web&&g.web.uri&&!seen.has(g.web.uri)){seen.add(g.web.uri);src.push({url:g.web.uri,title:g.web.title||''})}
+    if(opts.onText&&text)opts.onText({text})}}
+  if(!text)throw{message:'Gemini returned no answer. Try again.'};return{text,sources:src}}};
+const gSample=Object.assign((i,o)=>gemini.__call(i,o),{limits:gemini.limits});
+const sampleP=DESK?Promise.resolve(null):use('sample').then(s=>s||gSample);
 let webOK=false,dict=null,tts=null,dl=null,busy=false,listening=false,speaking=false,alert=false,ctrl=null,base='',partial='',dictated=false,bg=false;
 let lats=[],M=null,deskVoice=false,serverState='idle';
 let ws=null,wsOK=false;const RPC={};
@@ -577,11 +571,10 @@ function setState(){const s=alert?'alert':listening||serverState==='listening'?'
 function toast(msg,label,fn){const t=E('div');t.className='toast';const p=E('span');p.textContent=msg;t.append(p);if(label){const b=E('button');b.textContent=label;b.onclick=()=>{fn();t.remove()};t.append(b)}$('#toasts').append(t);while($('#toasts').children.length>3)$('#toasts').firstChild.remove();setTimeout(()=>t.remove(),6500)}
 const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const fmtLat=ms=>ms==null?'—':ms<1000?Math.round(ms)+' ms':(ms/1000).toFixed(1)+' s';
-const errMsg=e=>e&&e.code==='no_sheet'?e.message:e&&e.code==='not_granted'?'Access to the AI was declined. Allow it when asked to start.':e&&e.code==='rate_limited'?'Berry is being rate limited. Give it a moment, then try again.':(e&&e.message)||'Something went wrong. Please try again.';
+const errMsg=e=>e&&e.code==='not_granted'?'Access to the AI was declined. Allow it when asked to start.':e&&e.code==='rate_limited'?'Berry is being rate limited. Give it a moment, then try again.':(e&&e.message)||'Something went wrong. Please try again.';
 
 /* ---------------- prompts ---------------- */
 const LANG={auto:'Reply in the language the user writes in: Hindi in Devanagari if they write Hindi, Hinglish (Hindi in Roman letters mixed with English) if they write Hinglish, otherwise English.',en:'Always reply in English.',hi:'Always reply in Hindi, written in Devanagari script. Keep technical terms, tickers and numbers as they are commonly written in India (e.g. Nifty, P/E, ₹).',hinglish:'Always reply in Hinglish: conversational Hindi written in Roman letters, mixed naturally with English.'};
-LANG.gu='Always reply in Gujarati, written in Gujarati script. Keep technical terms, tickers and numbers as they are commonly written in India.';LANG.mr='Always reply in Marathi, written in Devanagari script. Keep technical terms, tickers and numbers as they are commonly written in India.';LANG.auto=LANG.auto.replace('Hindi in Devanagari if they write Hindi,','Hindi or Marathi in Devanagari and Gujarati in Gujarati script if they write in those languages,');
 const langLine=()=>LANG[S.set.lang]||LANG.auto;
 const LEN={brief:'Keep answers tight: a few sentences or a short list unless more is truly needed.',balanced:'Lead with the answer, then the key detail; thorough but efficient.',detailed:'Go deep: full reasoning, worked examples, numbers and step-by-step detail.'};
 function sys(m){const st=S.set;const role=m.id==='custom'?(st.cfield||'a knowledgeable specialist in the field the user names'):m.role;const scope=m.id==='custom'?(st.cfield||'the specialist field the user has chosen'):m.scope;
@@ -602,8 +595,7 @@ function buildMsgs(m,hist){let h=hist.filter(x=>x.text&&!x.err&&x.text!=='Thinki
 const webOn=m=>(DESK?true:webOK)&&(S.web[m.id]??!!(m.web||m.mk));
 
 /* ---------------- navigation ---------------- */
-function renderNav(){
- $('#modes').innerHTML=MODES.map(m=>`<button class="nv" data-id="${m.id}" aria-current="${S.view!=='inventory'&&m.id===S.mode}">${ic(m.id)}<span>${esc(mName(m))}</span></button>`).join('');
+function renderNav(){$('#modes').innerHTML=MODES.map(m=>`<button class="nv" data-id="${m.id}" aria-current="${S.view!=='inventory'&&m.id===S.mode}">${ic(m.id)}<span>${esc(mName(m))}</span></button>`).join('');
  document.querySelector('.nv[data-view=inventory]').setAttribute('aria-current',S.view==='inventory')}
 function show(){const m=mode();const inv=S.view==='inventory';const mk=!inv&&m.mk&&S.view==='markets';
  $('#vChat').hidden=inv||mk;$('#vMarkets').hidden=!mk;$('#vInv').hidden=!inv;
@@ -613,7 +605,6 @@ function show(){const m=mode();const inv=S.view==='inventory';const mk=!inv&&m.m
  $('#clearBtn').hidden=inv||mk;
  $('#webBtn').hidden=DESK||!webOK;$('#webBtn').setAttribute('aria-pressed',webOn(m));
  $('#inp').placeholder=`Ask ${NM()} about ${mName(m).toLowerCase()}…`;$('#brandName').textContent=NM();
- if(DIRECT){$('#rng').hidden=true;$('#wlForm').hidden=true}
  try{const h=inv?'#inventory':mk?'#markets':'';if(location.hash!==h)history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}
  if(mk)openMarkets();if(inv)renderInv();renderNav()}
 function setMode(id){if(!MODES.some(m=>m.id===id))return;S.mode=id;if(S.view==='inventory'||!mById(id).mk)S.view='chat';save();show();renderLog();log('info',`Mode: ${mName(mode())}`);if(DESK&&wsOK)try{send({type:'mode',mode:id})}catch(e){}}
@@ -623,7 +614,6 @@ function setView(v){S.view=v;save();show();if(v==='chat')renderLog()}
 function greet(){const h=new Date().getHours();const g=h<5?'Still up':h<12?'Good morning':h<17?'Good afternoon':'Good evening';$('#greet').textContent=g+(S.set.user?', '+S.set.user:'')+'.';
  const m=mode();const v=DESK?(deskVoice?`Say “Hey ${NM()}”, tap the orb, or type below.`:'Tap the orb to talk, or type below.'):dict?'Tap the orb to talk, or type below.':'Type below to begin.';
  $('#sub').textContent=`${mName(m)} mode. ${v}`;
- 
  $('#chips').innerHTML=m.chips.map(c=>`<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join('')}
 function srcEl(src){const w=E('div');w.className='src';const s=E('span');s.textContent='Sources';w.append(s);
  for(const x of src.slice(0,8)){if(!/^https?:\/\//.test(x.url||''))continue;const a=E('a');a.href=x.url;a.target='_blank';a.rel='noopener';let host='';try{host=new URL(x.url).hostname.replace(/^www\./,'')}catch(e){}a.textContent=x.title||host;a.title=host;w.append(a)}return w}
@@ -653,7 +643,7 @@ function speak(text){if(DESK){try{send({type:'say',text})}catch(e){}return}if(us
  tts.speak(s,speakOpts()).catch(e=>{if(e&&e.code==='rate_limited')toast('Voice is rate limited for a moment.')})}
 
 /* accent voices: the device's own speech voices, chosen by locale */
-const ACCENTS=[['en-IN','Indian English'],['en-US','American'],['en-GB','British'],['en-AU','Australian'],['en-CA','Canadian'],['en-IE','Irish'],['en-ZA','South African'],['en-NZ','New Zealand'],['en-SG','Singaporean'],['en-NG','Nigerian'],['en-KE','Kenyan'],['en-PH','Filipino'],['en-HK','Hong Kong'],['hi-IN','हिन्दी (Hindi)'],['gu-IN','ગુજરાતી (Gujarati)'],['mr-IN','मराठी (Marathi)']];
+const ACCENTS=[['en-IN','Indian English'],['en-US','American'],['en-GB','British'],['en-AU','Australian'],['en-CA','Canadian'],['en-IE','Irish'],['en-ZA','South African'],['en-NZ','New Zealand'],['en-SG','Singaporean'],['en-NG','Nigerian'],['en-KE','Kenyan'],['en-PH','Filipino'],['en-HK','Hong Kong'],['hi-IN','हिन्दी (Hindi)']];
 const SS=('speechSynthesis' in window)?window.speechSynthesis:null;let VOICES=[];
 const loadVoices=()=>{try{VOICES=SS?SS.getVoices():[]}catch(e){VOICES=[]}fillAccents()};if(SS){loadVoices();try{SS.addEventListener('voiceschanged',loadVoices)}catch(e){}}
 const norm=l=>String(l||'').replace('_','-').toLowerCase();
@@ -679,7 +669,7 @@ async function ask(text){if(S.view!=='chat'){S.view='chat';show()}const m=mode()
  log('info',`Asked ${mName(m)}${webOn(m)?' with live web':''}`);
  if(DESK){a.t0=t0;PEND[a.id]=a;try{send({type:'chat',id:a.id,text,mode:m.id})}catch(e){a.err='The desktop app is not connected.';delete PEND[a.id];finish(a)}return}
  ctrl=new AbortController();
- try{const sample=await sampleP;if(!sample)throw{message:'Chat answers need an AI connection, which this free website version does not have. Live markets and the school inventory work here.'};
+ try{const sample=await sampleP;if(!sample)throw{message:'The AI is not available in this view. Open this page on claude.ai, or run the desktop version.'};
   if(S.set.speak){if(tts)tts.stop();accStop()}
   const opts={cache:false,signal:ctrl.signal,modelTier:S.depth,onText:({text})=>{if(text==='Thinking...')return;if(!first)first=performance.now()-t0;a.text=text;paint(a);streamSpeak(text,false)}};
   if(webOn(m))opts.webSearch=true;
@@ -736,11 +726,11 @@ let MQ={},MH={},mkLoaded=0,qBusy=false;
 try{const c=JSON.parse(localStorage.getItem('berry.mk')||'null');if(c){MQ=c.q||{};MH=c.h||{}}}catch(e){}
 const saveMk=()=>{try{localStorage.setItem('berry.mk',JSON.stringify({q:MQ,h:MH}))}catch(e){}};
 const chg=(c,p)=>{const cp=num(p),cv=num(c);if(cp==null&&cv==null)return'';const up=(cp??cv)>=0;return `<span class="${up?'up':'dn'}">${up?'▲':'▼'} ${cv!=null?f2(Math.abs(cv))+' ':''}${cp!=null?'('+f2(Math.abs(cp))+'%)':''}</span>`};
-function renderTiles(){$('#tiles').innerHTML=S.wl.map(s=>{const q=MQ[s]||{};return `<div class="tile${s===S.sel?' on':''}"><button class="tb" data-s="${esc(s)}" aria-pressed="${s===S.sel}"><span class="s">${esc(NAMES[s]||q.name||s)}</span><b>${q.price!=null?f2(q.price):'—'}</b><span class="c">${chg(q.change,q.change_pct)||'<span class="fine">'+esc(s)+'</span>'}</span></button>${DIRECT?'':`<button class="x" data-rm="${esc(s)}" aria-label="Remove ${esc(s)}">×</button>`}</div>`}).join('');
- const ts=Object.values(MQ).map(q=>q.at||0);$('#mkAsOf').textContent=ts.length?`${DIRECT?'Google Finance via your Google Sheet (can be delayed up to 20 min)':DESK?'Yahoo Finance (may be ~15 min delayed)':'Gathered by web search'} · updated ${hm(Math.max(...ts))}`:''}
+function renderTiles(){$('#tiles').innerHTML=S.wl.map(s=>{const q=MQ[s]||{};return `<div class="tile${s===S.sel?' on':''}"><button class="tb" data-s="${esc(s)}" aria-pressed="${s===S.sel}"><span class="s">${esc(NAMES[s]||q.name||s)}</span><b>${q.price!=null?f2(q.price):'—'}</b><span class="c">${chg(q.change,q.change_pct)||'<span class="fine">'+esc(s)+'</span>'}</span></button><button class="x" data-rm="${esc(s)}" aria-label="Remove ${esc(s)}">×</button></div>`}).join('');
+ const ts=Object.values(MQ).map(q=>q.at||0);$('#mkAsOf').textContent=ts.length?`${DESK?'Yahoo Finance (may be ~15 min delayed)':'Gathered by web search'} · updated ${hm(Math.max(...ts))}`:''}
 const QPROMPT=list=>`Use web search to get the latest market quotes for these Yahoo-style symbols: ${list.join(', ')}. (.NS = NSE India, .BO = BSE, ^NSEI = Nifty 50, ^BSESN = Sensex, ^GSPC = S&P 500, ^IXIC = Nasdaq Composite, ^DJI = Dow Jones.)
 Return ONLY JSON: {"quotes":[{"symbol":"<exactly as given>","name":"...","price":number,"change":number,"change_pct":number,"currency":"...","as_of":"..."}]} with one entry per symbol. Numbers must be plain (no commas or currency signs); use null where you did not find a value. Never invent figures.`;
-async function loadQuotes(force){if(DIRECT)return loadSheet(force);if(qBusy)return;if(!force&&Date.now()-mkLoaded<5*60e3&&S.wl.every(s=>MQ[s]))return;qBusy=true;$('#mkRefresh').disabled=true;log('info','Fetching live quotes');
+async function loadQuotes(force){if(qBusy)return;if(!force&&Date.now()-mkLoaded<5*60e3&&S.wl.every(s=>MQ[s]))return;qBusy=true;$('#mkRefresh').disabled=true;log('info','Fetching live quotes');
  try{let res;
   if(DESK)res=await rpc('quotes',{symbols:S.wl});
   else{const sample=await sampleP;if(!sample)throw{message:'Live quotes need the AI, which is not available in this view.'};if(!webOK)throw{message:'Live quotes need web search, which isn\'t available here. The desktop version gets exchange data directly.'};
@@ -753,7 +743,7 @@ const HPROMPT=(s,r)=>`Use web search to find historical prices for ${s} (Yahoo-s
 {"symbol":"${s}","name":"...","currency":"...","interval":"...","points":[{"t":"YYYY-MM-DD or ISO date-time","c":number}],"open":number,"high":number,"low":number,"prev_close":number,"week52_low":number,"week52_high":number,"pe":number,"market_cap":number,"volume":number}
 List points oldest first, aiming for ${RDESC[r][1]}. Include only prices you actually found — never invent or interpolate. Plain numbers; null where unknown.`;
 let hBusy='';
-async function loadHist(force){if(DIRECT){renderQuote();gfChart();return}const s=S.sel,r=S.range,k=s+'|'+r;const h=MH[k];const ttl=r==='1D'||r==='5D'?5*60e3:60*60e3;
+async function loadHist(force){const s=S.sel,r=S.range,k=s+'|'+r;const h=MH[k];const ttl=r==='1D'||r==='5D'?5*60e3:60*60e3;
  renderQuote();if(!force&&h&&Date.now()-h.at<ttl){drawChart();return}
  if(hBusy===k)return;hBusy=k;chartMsg('Loading chart…');
  try{let d;if(DESK)d=await rpc('history',{symbol:s,range:r});
@@ -765,10 +755,10 @@ async function loadHist(force){if(DIRECT){renderQuote();gfChart();return}const s
  finally{if(hBusy===k)hBusy='';if(S.sel+'|'+S.range===k){renderQuote();drawChart()}}}
 const pd=t=>{const s=String(t);return Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(s)?s+'T00:00':s)};
 function renderQuote(){const s=S.sel,q=MQ[s]||{},h=MH[s+'|'+S.range]||{};
- $('#qSym').textContent=NAMES[s]||(DIRECT&&q.name?q.name:s);$('#qName').textContent=DIRECT?s:[q.name||h.name,NAMES[s]?s:''].filter(Boolean).join(' · ');
+ $('#qSym').textContent=NAMES[s]||s;$('#qName').textContent=[q.name||h.name,NAMES[s]?s:''].filter(Boolean).join(' · ');
  $('#qPx').textContent=q.price!=null?f2(q.price):'—';$('#qCh').innerHTML=chg(q.change,q.change_pct)+(q.currency?` <span class="fine">${esc(q.currency)}</span>`:'');
  $('#rng').innerHTML=RANGES.map(r=>`<button data-r="${r}" aria-pressed="${r===S.range}">${r}</button>`).join('');
- const a=AN[s]||{};const kv=[['Open',f2(h.open??a.open)],['Prev close',f2(h.prev_close??q.previous_close??(q.price!=null&&q.change!=null?q.price-q.change:null))],['Day high',f2(h.high??a.day_high??q.high)],['Day low',f2(h.low??a.day_low??q.low)],['52w high',f2(h.week52_high??a.week52_high??q.week52_high)],['52w low',f2(h.week52_low??a.week52_low??q.week52_low)],['P/E',f2(h.pe??a.pe??q.pe,1)],['Mkt cap',fc(h.market_cap??a.market_cap??q.market_cap)]];
+ const a=AN[s]||{};const kv=[['Open',f2(h.open??a.open)],['Prev close',f2(h.prev_close??q.previous_close)],['Day high',f2(h.high??a.day_high)],['Day low',f2(h.low??a.day_low)],['52w high',f2(h.week52_high??a.week52_high)],['52w low',f2(h.week52_low??a.week52_low)],['P/E',f2(h.pe??a.pe,1)],['Mkt cap',fc(h.market_cap??a.market_cap)]];
  $('#kv').innerHTML=kv.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('');renderAN();
  if(q.price!=null&&!$('#zEntry').dataset.touched){$('#zEntry').value=+(+q.price).toFixed(2);size()}}
 function chartMsg(t){const c=$('#chart');c.innerHTML='';const d=E('div');d.className='msg';d.textContent=t;c.append(d)}
@@ -790,17 +780,6 @@ function drawChart(){const c=$('#chart');const h=MH[S.sel+'|'+S.range];if(!h){ch
  const first=P[0].c,last=P[P.length-1].c,pc=(last/first-1)*100;
  $('#chCap').innerHTML=`<span class="${pc>=0?'up':'dn'}">${pc>=0?'+':''}${f2(pc)}%</span> over ${esc(S.range)} · ${P.length} points · ${DESK?'Yahoo Finance via yfinance (may be delayed)':'gathered by web search — points can be sparse; the desktop version charts exact exchange data'}`}
 const roC=new ResizeObserver(()=>{if(!$('#vMarkets').hidden)drawChart()});roC.observe($('#chart'));
-let GQ=[];
-async function loadSheet(force){if(qBusy)return;if(!force&&Date.now()-mkLoaded<60e3&&GQ.length)return;qBusy=true;$('#mkRefresh').disabled=true;
- try{GQ=(await sheetQuotes()).quotes;MQ={};for(const q of GQ)MQ[q.symbol]={...q,at:Date.now()};S.wl=GQ.map(q=>q.symbol);if(!S.wl.includes(S.sel))S.sel=S.wl[0]||'';mkLoaded=Date.now();save();log('ok',`Google Finance prices updated (${GQ.length} symbols)`)}
- catch(e){toast(errMsg(e));log('err','Prices: '+errMsg(e));}
- finally{qBusy=false;$('#mkRefresh').disabled=false;renderTiles();renderQuote();gfChart()}}
-function gfChart(){const c=$('#chart');c.innerHTML='';const s=S.sel;const d=E('div');d.className='msg';
- if(!s){d.textContent='Add symbols to your Google Sheet to see them here.';c.append(d);$('#chCap').textContent='';return}
- const q=MQ[s]||{};const lo=q.week52_low,hi=q.week52_high,p=q.price;const w=E('div');w.style.cssText='display:grid;gap:14px;justify-items:center;width:min(100%,420px)';
- if(lo!=null&&hi!=null&&p!=null&&hi>lo){const pos=Math.max(0,Math.min(100,(p-lo)/(hi-lo)*100));w.innerHTML=`<div style="width:100%"><div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim)"><span>52-week low ${esc(f2(lo))}</span><span>high ${esc(f2(hi))}</span></div><div style="position:relative;height:6px;border-radius:3px;background:var(--line);margin-top:6px"><i style="position:absolute;left:calc(${pos}% - 7px);top:-4px;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid var(--card2)"></i></div><p class="fine" style="text-align:center;margin-top:8px">${esc(f2((p/hi-1)*100,1))}% from the 52-week high · ${esc(f2((p/lo-1)*100,1))}% above the low</p></div>`}
- const a=E('a');a.className='btn';a.href=gfLink(s);a.target='_blank';a.rel='noopener';a.textContent='Open the chart on Google Finance';w.append(a);d.append(w);c.append(d);
- $('#chCap').textContent='Google keeps its historical price data inside Google Sheets and Google Finance, so the full chart opens on Google Finance.'}
 function openMarkets(){if(DESK&&!wsOK){renderTiles();renderQuote();return}renderTiles();renderQuote();loadQuotes(false);loadHist(false)}
 let AN={};
 const AN_PROMPT=s=>`Use web search to find the latest market data for this stock: "${s}". Return ONLY JSON with keys: symbol, name, currency, price, day_low, day_high, week52_low, week52_high, pe, market_cap, rsi14, sma50, sma200, trend ("Uptrend"|"Downtrend"|"Sideways"), support, resistance, bull (2-4 short factual points), bear (2-4 short factual points), headlines (up to 4 {title,url} with https URLs), summary (2 neutral sentences; never tell the user to buy or sell). Plain numbers, null where unknown, never invent figures.`;
@@ -853,7 +832,7 @@ function dbStore(db){INV.mode='db';let got=0;const tm=setTimeout(()=>{if(!INV.re
 function nextTag(){let n=0;for(const it of Object.values(INV.items)){const m=String(it.tag||'').match(/(\d+)$/);if(m)n=Math.max(n,+m[1])}return 'INV-'+String(n+1).padStart(4,'0')}
 function renderInv(){if($('#vInv').hidden)return;const sc=INV.school;
  $('#schName').textContent=sc.name||'Your school';$('#schMeta').textContent=sc.name?[sc.address,sc.year&&'Year '+sc.year,sc.principal&&'Principal: '+sc.principal,sc.manager&&'Manager: '+sc.manager,sc.phone].filter(Boolean).join(' · '):'Add your school\'s details to get started.';
- $('#invStore').textContent=!INV.ready?'Loading saved inventory…':INV.mode==='db'?'Saved to this page — people you share it with see the same inventory (viewers can look; editors can change it).':INV.mode==='desk'?'Saved on this computer (data/berry.db).':(DIRECT?'Saved in this browser only, so each visitor has their own copy. Use Export CSV to back it up or move it.':'Saved in this browser only. Open the page on claude.ai or use the desktop app to keep it everywhere.');
+ $('#invStore').textContent=!INV.ready?'Loading saved inventory…':INV.mode==='db'?'Saved to this page — people you share it with see the same inventory (viewers can look; editors can change it).':INV.mode==='desk'?'Saved on this computer (data/berry.db).':'Saved in this browser only. Open the page on claude.ai or use the desktop app to keep it everywhere.';
  const items=Object.values(INV.items);const loansOpen=Object.values(INV.loans).filter(l=>!l.returned);const today=iso();
  const value=items.reduce((a,it)=>a+(num(it.qty)||0)*(num(it.cost)||0),0);
  const low=items.filter(isLow).length,rep=items.filter(it=>it.condition==='Needs repair'||it.condition==='Damaged').length,over=loansOpen.filter(l=>l.due&&l.due<today).length;
@@ -956,7 +935,6 @@ function answerConfirm(ok){const d=$('#cfm');try{send({type:'confirm',id:d.datas
 $('#cfmYes').addEventListener('click',()=>answerConfirm(true));$('#cfmNo').addEventListener('click',()=>answerConfirm(false));
 $('#cfm').addEventListener('close',()=>{alert=false;setState()});$('#cfm').addEventListener('cancel',e=>{e.preventDefault();answerConfirm(false)});
 
-
 /* ---------------- start-up ---------------- */
 if(DESK){connect();connQ.push(()=>{store=deskStore();if(S.view==='markets')openMarkets()})}
 else{
@@ -970,19 +948,19 @@ else{
  use('db').then(db=>{store=db?dbStore(db):localStore();renderInv()});
 }
 
-/* browser speech-to-text (Chrome, Edge, Safari): English, Hindi, Gujarati, Marathi */
+/* browser speech-to-text (Chrome, Edge, Safari) when Claude's dictation isn't available */
 const HEAR=[['en-IN','English'],['hi-IN','हिन्दी'],['gu-IN','ગુજરાતી'],['mr-IN','मराठी']];
 function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
- const h={p:[],f:[],s:[]};let r=null,want=false;
+ const h={p:[],f:[],s:[]};let r=null;
  const emit=(k,v)=>h[k].forEach(fn=>{try{fn(v)}catch(e){}});
  const make=()=>{r=new SR();r.lang=S.set.hear||'en-IN';r.continuous=true;r.interimResults=true;
   r.onstart=()=>emit('s',{state:'listening'});
   r.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)emit('f',{text:x[0].transcript.trim()});else part+=x[0].transcript}emit('p',{text:part.trim()})};
-  r.onerror=e=>{want=false;if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Allow the microphone in your browser to talk to Berry.');emit('s',{state:'idle',reason:'not_granted'})}else if(e.error!=='no-speech'&&e.error!=='aborted')toast('Voice input stopped: '+e.error)};
-  r.onend=()=>{emit('s',{state:'idle',reason:'ended'})}};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Allow the microphone in your browser to talk to Berry.');emit('s',{state:'idle',reason:'not_granted'})}else if(e.error!=='no-speech'&&e.error!=='aborted')toast('Voice input stopped: '+e.error)};
+  r.onend=()=>emit('s',{state:'idle',reason:'ended'})};
  return{onPartial:fn=>h.p.push(fn),onFinal:fn=>h.f.push(fn),onState:fn=>h.s.push(fn),
-  start:()=>{try{make();want=true;r.start();return Promise.resolve()}catch(e){return Promise.reject(e)}},
-  stop:()=>{want=false;try{r&&r.stop()}catch(e){}return Promise.resolve()}}}
+  start:()=>{try{make();r.start();return Promise.resolve()}catch(e){return Promise.reject(e)}},
+  stop:()=>{try{r&&r.stop()}catch(e){}return Promise.resolve()}}}
 function showDict(){const i=$('#inp');i.value=(base+' '+partial).trim();grow()}
 function mic(){if(DESK){try{send({type:'listen'})}catch(e){toast('The desktop app is not connected.')}return}
  if(!dict)return;if(listening){dict.stop().catch(()=>{});return}
@@ -1000,11 +978,12 @@ $('#composer').addEventListener('submit',e=>{e.preventDefault();submit()});
 $('#inp').addEventListener('input',grow);
 $('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}});
 $('#micBtn').addEventListener('click',mic);
-{const hl=$('#hearLang');hl.innerHTML=HEAR.map(([c,n])=>`<option value="${c}">${n}</option>`).join('');hl.value=S.set.hear||'en-IN';hl.addEventListener('change',()=>{S.set.hear=hl.value;save();if(listening&&dict){dict.stop().then(()=>setTimeout(mic,300))}})}$('#coreBtn').addEventListener('click',core);
+{const hl=$('#hearLang');hl.innerHTML=HEAR.map(([c,n])=>`<option value="${c}">${n}</option>`).join('');hl.value=S.set.hear||'en-IN';hl.addEventListener('change',()=>{S.set.hear=hl.value;save();if(listening&&dict)dict.stop().then(()=>setTimeout(mic,300))})}
+{const onClaude=!!(window.claude&&window.claude.use);if(!DESK&&!onClaude){const g=$('#sGem');$('#gemRow').hidden=false;try{g.value=localStorage.getItem('berry.gemini')||''}catch(e){}g.addEventListener('change',()=>{try{const v=g.value.trim();if(v)localStorage.setItem('berry.gemini',v);else localStorage.removeItem('berry.gemini')}catch(e){}})}}$('#coreBtn').addEventListener('click',core);
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('.nv');if(b)setMode(b.dataset.id)});
 document.querySelector('.nv[data-view=inventory]').addEventListener('click',()=>setView('inventory'));
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.go){if(b.dataset.go==='inventory')setView('inventory');else setView('markets');return}if(bg)createTask(b.dataset.q);else if(!busy)ask(b.dataset.q)});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(bg)createTask(b.dataset.q);else if(!busy)ask(b.dataset.q)});
 $('#webBtn').addEventListener('click',()=>{const m=mode();S.web[m.id]=!webOn(m);save();show()});
 $('#bgBtn').addEventListener('click',()=>{bg=!bg;$('#bgBtn').setAttribute('aria-pressed',bg);updSend();if(bg)toast('Background on — your next request runs as a task.')});
 const dep=$('#depth');dep.value=S.depth;dep.addEventListener('change',()=>{S.depth=dep.value;save()});
@@ -1018,7 +997,6 @@ $('#wlForm').addEventListener('submit',e=>{e.preventDefault();const s=$('#wlIn')
 $('#mkRefresh').addEventListener('click',()=>{loadQuotes(true);loadHist(true)});
 $('#rng').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;S.range=b.dataset.r;save();loadHist(false)});
 $('#anBtn').addEventListener('click',analyze);
-$('#qSay').hidden=!SS;$('#qSay').addEventListener('click',()=>{const q=MQ[S.sel]||{};if(q.price==null)return;const nm=NAMES[S.sel]||q.name||S.sel;const cp=num(q.change_pct);accStop();accSay(`${nm} is at ${f2(q.price)}${q.currency?' '+q.currency:''}${cp!=null?`, ${cp>=0?'up':'down'} ${f2(Math.abs(cp))} percent today`:''}.`,false)});
 $('#zCap').value=S.sz.cap??'';$('#zRisk').value=S.sz.risk??'';
 ['zCap','zRisk','zStop','zEntry'].forEach(id=>$('#'+id).addEventListener('input',e=>{e.target.dataset.touched='1';size()}));size();
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){toast('Copy was blocked by the browser.')}}
@@ -1038,9 +1016,9 @@ $('#taskList').addEventListener('submit',e=>{const f=e.target.closest('.fu');if(
 $('#drawerBtn').addEventListener('click',()=>document.body.classList.toggle('dr'));$('#drClose').addEventListener('click',()=>document.body.classList.remove('dr'));
 /* settings */
 const dlg=$('#dlg');const F={sName:'name',sUser:'user',sLang:'lang',sEng:'eng',sAccent:'accent',sLen:'len',sCName:'cname',sCField:'cfield',sVoice:'voice',sRate:'rate'};
-$('#setBtn').addEventListener('click',()=>{$('#apiSet').hidden=!DIRECT;if(DIRECT)document.querySelectorAll('#dlg .ai').forEach(e=>e.hidden=true);if(DIRECT){$('#sSheet').value=sheetURL()}for(const k in F)$('#'+k).value=S.set[F[k]];$('#sSpeak').checked=S.set.speak;$('#sAuto').checked=S.set.auto;$('#rateV').textContent=(+S.set.rate).toFixed(2)+'×';fillAccents();$('#sAccent').value=S.set.accent;voiceUI();dlg.showModal()});
+$('#setBtn').addEventListener('click',()=>{for(const k in F)$('#'+k).value=S.set[F[k]];$('#sSpeak').checked=S.set.speak;$('#sAuto').checked=S.set.auto;$('#rateV').textContent=(+S.set.rate).toFixed(2)+'×';fillAccents();$('#sAccent').value=S.set.accent;voiceUI();dlg.showModal()});
 $('#dlgClose').addEventListener('click',()=>dlg.close());dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-dlg.addEventListener('input',()=>{if(DIRECT){try{const v=$('#sSheet').value.trim();if(v)localStorage.setItem('berry.sheet',v);else localStorage.removeItem('berry.sheet')}catch(e){}}for(const k in F)S.set[F[k]]=k==='sRate'?+$('#'+k).value:$('#'+k).value.trim();S.set.speak=$('#sSpeak').checked;S.set.auto=$('#sAuto').checked;$('#rateV').textContent=(+S.set.rate).toFixed(2)+'×';voiceUI();save()});
+dlg.addEventListener('input',()=>{for(const k in F)S.set[F[k]]=k==='sRate'?+$('#'+k).value:$('#'+k).value.trim();S.set.speak=$('#sSpeak').checked;S.set.auto=$('#sAuto').checked;$('#rateV').textContent=(+S.set.rate).toFixed(2)+'×';voiceUI();save()});
 function voiceUI(){const acc=DESK||useAcc();$('#engRow').hidden=DESK||!tts||!SS;$('#accSet').hidden=!(acc&&(DESK||SS));$('#voiceSet').hidden=DESK||!tts||acc;$('#vPrev').hidden=!(DESK||canSpeak());$('#spkRow').hidden=!(DESK||canSpeak());
  if(DESK)$('#accNote').textContent='Desktop app: uses your computer\'s voices for this accent, or Microsoft neural voices for every accent if you set tts_engine: edge in config.yaml.'}
 $('#vPrev').addEventListener('click',()=>{const t=`Hello${S.set.user?' '+S.set.user:''}! I'm ${NM()}. This is how I sound.`;if(DESK){try{send({type:'settings',accent:S.set.accent});send({type:'say',text:t})}catch(e){}return}
@@ -1057,7 +1035,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h===
 
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
  document.querySelectorAll('.task.s-running').forEach(n=>{const t=S.tasks.find(x=>x.id===n.dataset.id);if(t)n.querySelector('.el').textContent=elT(t)});
- $('#sys').innerHTML=DESK?(M?`<b>This computer</b><br>CPU ${Math.round(M.cpu)}% · RAM ${Math.round(M.ram)}%${M.gpu!=null?' · GPU '+Math.round(M.gpu)+'%':''}<br>↓ ${Math.round(M.net_down||0)} KB/s · ↑ ${Math.round(M.net_up||0)} KB/s${M.battery!=null?'<br>Battery '+Math.round(M.battery)+'%':''}`:'<b>Desktop app</b><br>Connecting…'):`<b>${esc(NM())}</b> ${DIRECT?'dashboard on the web':'in the cloud'}<br>${DIRECT?'Prices: Google Finance':webOK?'Live web search on':'Live web search off'}${lats.length?'<br>Avg reply '+fmtLat(lats.reduce((a,b)=>a+b)/lats.length):''}`};
+ $('#sys').innerHTML=DESK?(M?`<b>This computer</b><br>CPU ${Math.round(M.cpu)}% · RAM ${Math.round(M.ram)}%${M.gpu!=null?' · GPU '+Math.round(M.gpu)+'%':''}<br>↓ ${Math.round(M.net_down||0)} KB/s · ↑ ${Math.round(M.net_up||0)} KB/s${M.battery!=null?'<br>Battery '+Math.round(M.battery)+'%':''}`:'<b>Desktop app</b><br>Connecting…'):`<b>${esc(NM())}</b> in the cloud<br>${webOK?'Live web search on':'Live web search off'}${lats.length?'<br>Avg reply '+fmtLat(lats.reduce((a,b)=>a+b)/lats.length):''}`};
 setInterval(tick,1000);
 if(DESK)setInterval(()=>{if(!$('#vMarkets').hidden&&!document.hidden)loadQuotes(true)},60000);
 show();renderLog();renderTasks();updSend();setState();tick();
