@@ -600,28 +600,28 @@ function buildMsgs(m,hist){let h=hist.filter(x=>x.text&&!x.err&&x.text!=='Thinki
 const webOn=m=>(DESK?true:webOK)&&(S.web[m.id]??!!(m.web||m.mk));
 
 /* ---------------- navigation ---------------- */
-function renderNav(){if(DIRECT){$('#modes').innerHTML=`<button class="nv" data-id="markets" aria-current="${S.view!=='inventory'}">${ic('markets')}<span>Live markets</span></button>`;document.querySelector('.nv[data-view=inventory]').setAttribute('aria-current',S.view==='inventory');return}
+function renderNav(){
  $('#modes').innerHTML=MODES.map(m=>`<button class="nv" data-id="${m.id}" aria-current="${S.view!=='inventory'&&m.id===S.mode}">${ic(m.id)}<span>${esc(mName(m))}</span></button>`).join('');
  document.querySelector('.nv[data-view=inventory]').setAttribute('aria-current',S.view==='inventory')}
-function show(){if(DIRECT){if(S.view!=='inventory')S.view='markets';if(!mode().mk)S.mode='markets'}const m=mode();const inv=S.view==='inventory';const mk=!inv&&m.mk&&S.view==='markets';
+function show(){const m=mode();const inv=S.view==='inventory';const mk=!inv&&m.mk&&S.view==='markets';
  $('#vChat').hidden=inv||mk;$('#vMarkets').hidden=!mk;$('#vInv').hidden=!inv;
- $('#title').textContent=inv?'School inventory':DIRECT?'Live markets':mName(m);
- $('#desc').textContent=inv?'Every item, room and loan in one place.':DIRECT?'Prices from Google Finance, kept up to date from a Google Sheet.':m.id==='custom'&&S.set.cfield?S.set.cfield:m.desc;
- $('#seg').hidden=inv||!m.mk||DIRECT;document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(mk?'markets':'chat')));
- $('#clearBtn').hidden=inv||mk||DIRECT;
+ $('#title').textContent=inv?'School inventory':mName(m);
+ $('#desc').textContent=inv?'Every item, room and loan in one place.':m.id==='custom'&&S.set.cfield?S.set.cfield:m.desc;
+ $('#seg').hidden=inv||!m.mk;document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(mk?'markets':'chat')));
+ $('#clearBtn').hidden=inv||mk;
  $('#webBtn').hidden=DESK||!webOK;$('#webBtn').setAttribute('aria-pressed',webOn(m));
  $('#inp').placeholder=`Ask ${NM()} about ${mName(m).toLowerCase()}…`;$('#brandName').textContent=NM();
- if(DIRECT){$('#composer').hidden=true;$('#bgBtn').hidden=true;$('#anBtn').hidden=true;$('#rng').hidden=true;$('#wlForm').hidden=true;$('#invAsk').closest('.pane').hidden=true;$('#drawerBtn').hidden=true}
+ if(DIRECT){$('#rng').hidden=true;$('#wlForm').hidden=true}
  try{const h=inv?'#inventory':mk?'#markets':'';if(location.hash!==h)history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}
  if(mk)openMarkets();if(inv)renderInv();renderNav()}
-function setMode(id){if(!MODES.some(m=>m.id===id))return;S.mode=id;if(DIRECT)S.view='markets';if(S.view==='inventory'||!mById(id).mk)S.view='chat';save();show();renderLog();log('info',`Mode: ${mName(mode())}`);if(DESK&&wsOK)try{send({type:'mode',mode:id})}catch(e){}}
+function setMode(id){if(!MODES.some(m=>m.id===id))return;S.mode=id;if(S.view==='inventory'||!mById(id).mk)S.view='chat';save();show();renderLog();log('info',`Mode: ${mName(mode())}`);if(DESK&&wsOK)try{send({type:'mode',mode:id})}catch(e){}}
 function setView(v){S.view=v;save();show();if(v==='chat')renderLog()}
 
 /* ---------------- chat render ---------------- */
 function greet(){const h=new Date().getHours();const g=h<5?'Still up':h<12?'Good morning':h<17?'Good afternoon':'Good evening';$('#greet').textContent=g+(S.set.user?', '+S.set.user:'')+'.';
  const m=mode();const v=DESK?(deskVoice?`Say “Hey ${NM()}”, tap the orb, or type below.`:'Tap the orb to talk, or type below.'):dict?'Tap the orb to talk, or type below.':'Type below to begin.';
- $('#sub').textContent=DIRECT?(m.mk?'This is the web dashboard. Open the Markets tab above for live Google Finance prices. Chatting with Berry works in its claude.ai version.':'This is the web dashboard. Chatting with Berry works in its claude.ai version; here you have live markets and the school inventory.'):`${mName(m)} mode. ${v}`;
- if(DIRECT){$('#chips').innerHTML=(m.mk?`<button class="chip" data-go="markets">Open live markets</button>`:'')+`<button class="chip" data-go="inventory">Open the school inventory</button>`;return}
+ $('#sub').textContent=`${mName(m)} mode. ${v}`;
+ 
  $('#chips').innerHTML=m.chips.map(c=>`<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join('')}
 function srcEl(src){const w=E('div');w.className='src';const s=E('span');s.textContent='Sources';w.append(s);
  for(const x of src.slice(0,8)){if(!/^https?:\/\//.test(x.url||''))continue;const a=E('a');a.href=x.url;a.target='_blank';a.rel='noopener';let host='';try{host=new URL(x.url).hostname.replace(/^www\./,'')}catch(e){}a.textContent=x.title||host;a.title=host;w.append(a)}return w}
@@ -677,7 +677,7 @@ async function ask(text){if(S.view!=='chat'){S.view='chat';show()}const m=mode()
  log('info',`Asked ${mName(m)}${webOn(m)?' with live web':''}`);
  if(DESK){a.t0=t0;PEND[a.id]=a;try{send({type:'chat',id:a.id,text,mode:m.id})}catch(e){a.err='The desktop app is not connected.';delete PEND[a.id];finish(a)}return}
  ctrl=new AbortController();
- try{const sample=await sampleP;if(!sample)throw{message:'The AI is not available in this view. Open this page on claude.ai, or run the desktop version.'};
+ try{const sample=await sampleP;if(!sample)throw{message:'Chat answers need an AI connection, which this free website version does not have. Live markets and the school inventory work here.'};
   if(S.set.speak){if(tts)tts.stop();accStop()}
   const opts={cache:false,signal:ctrl.signal,modelTier:S.depth,onText:({text})=>{if(text==='Thinking...')return;if(!first)first=performance.now()-t0;a.text=text;paint(a);streamSpeak(text,false)}};
   if(webOn(m))opts.webSearch=true;
@@ -791,7 +791,7 @@ const roC=new ResizeObserver(()=>{if(!$('#vMarkets').hidden)drawChart()});roC.ob
 let GQ=[];
 async function loadSheet(force){if(qBusy)return;if(!force&&Date.now()-mkLoaded<60e3&&GQ.length)return;qBusy=true;$('#mkRefresh').disabled=true;
  try{GQ=(await sheetQuotes()).quotes;MQ={};for(const q of GQ)MQ[q.symbol]={...q,at:Date.now()};S.wl=GQ.map(q=>q.symbol);if(!S.wl.includes(S.sel))S.sel=S.wl[0]||'';mkLoaded=Date.now();save();log('ok',`Google Finance prices updated (${GQ.length} symbols)`)}
- catch(e){toast(errMsg(e));log('err','Prices: '+errMsg(e));if(e&&e.code==='no_sheet'&&!dlg.open)setTimeout(()=>$('#setBtn').click(),500)}
+ catch(e){toast(errMsg(e));log('err','Prices: '+errMsg(e));}
  finally{qBusy=false;$('#mkRefresh').disabled=false;renderTiles();renderQuote();gfChart()}}
 function gfChart(){const c=$('#chart');c.innerHTML='';const s=S.sel;const d=E('div');d.className='msg';
  if(!s){d.textContent='Add symbols to your Google Sheet to see them here.';c.append(d);$('#chCap').textContent='';return}
@@ -954,7 +954,7 @@ function answerConfirm(ok){const d=$('#cfm');try{send({type:'confirm',id:d.datas
 $('#cfmYes').addEventListener('click',()=>answerConfirm(true));$('#cfmNo').addEventListener('click',()=>answerConfirm(false));
 $('#cfm').addEventListener('close',()=>{alert=false;setState()});$('#cfm').addEventListener('cancel',e=>{e.preventDefault();answerConfirm(false)});
 
-if(DIRECT){const L=document.querySelectorAll('.side .sl');if(L[0])L[0].textContent='Dashboard';if(L[1])L[1].hidden=true;document.title='Berry — live markets & school inventory'}
+
 /* ---------------- start-up ---------------- */
 if(DESK){connect();connQ.push(()=>{store=deskStore();if(S.view==='markets')openMarkets()})}
 else{
@@ -1036,7 +1036,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!document.querySelector('dialog[open]')){stopAll();document.body.classList.remove('dr')}
  if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();if(S.view!=='chat')setView('chat');$('#inp').focus()}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='inventory'&&S.view!=='inventory')setView('inventory');else if(h==='markets'&&mode().mk&&S.view!=='markets')setView('markets')});
-{if(DIRECT&&S.view==='chat'&&mode().mk)S.view='markets';const h=location.hash.slice(1);if(h==='inventory')S.view='inventory';else if(h==='markets'&&mode().mk)S.view='markets';else if(S.view==='markets'&&!mode().mk)S.view='chat'}
+{const h=location.hash.slice(1);if(h==='inventory')S.view='inventory';else if(h==='markets'&&mode().mk)S.view='markets';else if(S.view==='markets'&&!mode().mk)S.view='chat'}
 
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
  document.querySelectorAll('.task.s-running').forEach(n=>{const t=S.tasks.find(x=>x.id===n.dataset.id);if(t)n.querySelector('.el').textContent=elT(t)});
