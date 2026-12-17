@@ -181,6 +181,7 @@ textarea::placeholder{color:var(--dim)}
           <select class="sel" id="depth" aria-label="Thinking depth"><option value="quick">Quick</option><option value="default">Standard</option><option value="complex">Deep think</option></select>
         </div>
         <div class="cta">
+          <select class="sel" id="hearLang" aria-label="Language you speak" title="Language you speak" hidden></select>
           <button type="button" class="rb" id="micBtn" aria-label="Voice input" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></button>
           <button type="submit" class="rb" id="sendBtn" aria-label="Send"></button>
         </div>
@@ -392,7 +393,7 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;background:none}
     <h3>Identity</h3>
     <label class="fr">Assistant name<input type="text" id="sName" maxlength="24"></label>
     <label class="fr">What should Berry call you?<input type="text" id="sUser" maxlength="40" placeholder="Your name"></label>
-    <label class="fr ai">Reply language<select id="sLang"><option value="auto">Auto — match the language I write in</option><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option><option value="hinglish">Hinglish</option></select></label>
+    <label class="fr ai">Reply language<select id="sLang"><option value="auto">Auto — match the language I write in</option><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option><option value="hinglish">Hinglish</option><option value="gu">ગુજરાતી (Gujarati)</option><option value="mr">मराठी (Marathi)</option></select></label>
     <label class="fr ai">Answer length<select id="sLen"><option value="brief">Brief</option><option value="balanced">Balanced</option><option value="detailed">Detailed</option></select></label>
     <h3 class="ai">Custom specialist mode</h3>
     <label class="fr ai">Mode name<input type="text" id="sCName" maxlength="24" placeholder="e.g. Real estate"></label>
@@ -496,7 +497,7 @@ const MODES=[
  {id:'productivity',name:'Productivity',desc:'Plans, routines and priorities — run by your chief of staff.',role:'a world-class chief of staff and executive assistant',scope:'planning, scheduling, time management, habits, goals, focus, decision-making and organising work and life',chips:['Plan my day: 3 deep-work blocks, gym and email','Build me a weekly review routine','How do I stop procrastinating on big projects?','Turn my goals into a 90-day plan']},
  {id:'custom',name:'Custom',desc:'Your own specialist — set its field in Settings.',role:'',scope:'',chips:['What can you help me with in this field?','Give me a beginner roadmap','What are the most common mistakes people make?','Quiz me on the fundamentals']}
 ];
-const DEF={name:'Berry',user:'',voice:'',rate:1,speak:false,auto:true,len:'balanced',lang:'auto',eng:'claude',accent:'en-IN',cname:'',cfield:''};
+const DEF={name:'Berry',user:'',voice:'',rate:1,speak:false,auto:true,len:'balanced',lang:'auto',hear:'en-IN',eng:'claude',accent:'en-IN',cname:'',cfield:''};
 let S={set:{...DEF},mode:'business',view:'chat',chats:{},tasks:[],web:{},depth:'default',sz:{cap:100000,risk:1},wl:['^NSEI','^BSESN','^GSPC','^IXIC','RELIANCE.NS','TCS.NS','HDFCBANK.NS','AAPL'],sel:'^NSEI',range:'1M'};
 try{const d=JSON.parse(localStorage.getItem('atlas.v1')||'null');if(d){S={...S,...d,set:{...DEF,...(d.set||{})},sz:{...S.sz,...(d.sz||{})}}}}catch(e){}
 if((S.v||0)<3){if(['Jarvis','Atlas'].includes(S.set.name))S.set.name='Berry';S.v=3}
@@ -580,6 +581,7 @@ const errMsg=e=>e&&e.code==='no_sheet'?e.message:e&&e.code==='not_granted'?'Acce
 
 /* ---------------- prompts ---------------- */
 const LANG={auto:'Reply in the language the user writes in: Hindi in Devanagari if they write Hindi, Hinglish (Hindi in Roman letters mixed with English) if they write Hinglish, otherwise English.',en:'Always reply in English.',hi:'Always reply in Hindi, written in Devanagari script. Keep technical terms, tickers and numbers as they are commonly written in India (e.g. Nifty, P/E, ₹).',hinglish:'Always reply in Hinglish: conversational Hindi written in Roman letters, mixed naturally with English.'};
+LANG.gu='Always reply in Gujarati, written in Gujarati script. Keep technical terms, tickers and numbers as they are commonly written in India.';LANG.mr='Always reply in Marathi, written in Devanagari script. Keep technical terms, tickers and numbers as they are commonly written in India.';LANG.auto=LANG.auto.replace('Hindi in Devanagari if they write Hindi,','Hindi or Marathi in Devanagari and Gujarati in Gujarati script if they write in those languages,');
 const langLine=()=>LANG[S.set.lang]||LANG.auto;
 const LEN={brief:'Keep answers tight: a few sentences or a short list unless more is truly needed.',balanced:'Lead with the answer, then the key detail; thorough but efficient.',detailed:'Go deep: full reasoning, worked examples, numbers and step-by-step detail.'};
 function sys(m){const st=S.set;const role=m.id==='custom'?(st.cfield||'a knowledgeable specialist in the field the user names'):m.role;const scope=m.id==='custom'?(st.cfield||'the specialist field the user has chosen'):m.scope;
@@ -651,7 +653,7 @@ function speak(text){if(DESK){try{send({type:'say',text})}catch(e){}return}if(us
  tts.speak(s,speakOpts()).catch(e=>{if(e&&e.code==='rate_limited')toast('Voice is rate limited for a moment.')})}
 
 /* accent voices: the device's own speech voices, chosen by locale */
-const ACCENTS=[['en-IN','Indian English'],['en-US','American'],['en-GB','British'],['en-AU','Australian'],['en-CA','Canadian'],['en-IE','Irish'],['en-ZA','South African'],['en-NZ','New Zealand'],['en-SG','Singaporean'],['en-NG','Nigerian'],['en-KE','Kenyan'],['en-PH','Filipino'],['en-HK','Hong Kong'],['hi-IN','हिन्दी (Hindi)']];
+const ACCENTS=[['en-IN','Indian English'],['en-US','American'],['en-GB','British'],['en-AU','Australian'],['en-CA','Canadian'],['en-IE','Irish'],['en-ZA','South African'],['en-NZ','New Zealand'],['en-SG','Singaporean'],['en-NG','Nigerian'],['en-KE','Kenyan'],['en-PH','Filipino'],['en-HK','Hong Kong'],['hi-IN','हिन्दी (Hindi)'],['gu-IN','ગુજરાતી (Gujarati)'],['mr-IN','मराठी (Marathi)']];
 const SS=('speechSynthesis' in window)?window.speechSynthesis:null;let VOICES=[];
 const loadVoices=()=>{try{VOICES=SS?SS.getVoices():[]}catch(e){VOICES=[]}fillAccents()};if(SS){loadVoices();try{SS.addEventListener('voiceschanged',loadVoices)}catch(e){}}
 const norm=l=>String(l||'').replace('_','-').toLowerCase();
@@ -960,13 +962,27 @@ if(DESK){connect();connQ.push(()=>{store=deskStore();if(S.view==='markets')openM
 else{
  sampleP.then(async s=>{if(s){try{webOK=!!(await s.limits()).webSearch}catch(e){}log(webOK?'ok':'warn',webOK?'AI ready with live web search':'AI ready (no web search here)')}else log('warn','AI not available in this view');show()});
  use('tts').then(t=>{tts=t;$('#spkRow').hidden=!canSpeak();voiceUI();if(!t){renderLog();return}t.onState(({state})=>{speaking=state==='speaking'||state==='paused';setState()});renderLog()});
- use('dictation').then(d=>{dict=d;$('#micBtn').hidden=!d;$('#autoRow').hidden=!d;if(!d)return;greet();
+ use('dictation').then(d=>{if(!d)d=webDict();dict=d;$('#micBtn').hidden=!d;$('#hearLang').hidden=!d;$('#autoRow').hidden=!d;if(!d)return;greet();
   d.onPartial(({text})=>{partial=text;showDict()});d.onFinal(({text})=>{base=(base+' '+text).trim();partial='';dictated=true;showDict()});
   d.onState(({state,reason})=>{listening=state==='listening';$('#micBtn').setAttribute('aria-pressed',listening);setState();
    if(!listening&&dictated&&S.set.auto&&!['hidden','error','not_granted'].includes(reason)&&$('#inp').value.trim()){dictated=false;submit()}})});
  use('downloads').then(d=>{dl=d});
  use('db').then(db=>{store=db?dbStore(db):localStore();renderInv()});
 }
+
+/* browser speech-to-text (Chrome, Edge, Safari): English, Hindi, Gujarati, Marathi */
+const HEAR=[['en-IN','English'],['hi-IN','हिन्दी'],['gu-IN','ગુજરાતી'],['mr-IN','मराठी']];
+function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+ const h={p:[],f:[],s:[]};let r=null,want=false;
+ const emit=(k,v)=>h[k].forEach(fn=>{try{fn(v)}catch(e){}});
+ const make=()=>{r=new SR();r.lang=S.set.hear||'en-IN';r.continuous=true;r.interimResults=true;
+  r.onstart=()=>emit('s',{state:'listening'});
+  r.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)emit('f',{text:x[0].transcript.trim()});else part+=x[0].transcript}emit('p',{text:part.trim()})};
+  r.onerror=e=>{want=false;if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Allow the microphone in your browser to talk to Berry.');emit('s',{state:'idle',reason:'not_granted'})}else if(e.error!=='no-speech'&&e.error!=='aborted')toast('Voice input stopped: '+e.error)};
+  r.onend=()=>{emit('s',{state:'idle',reason:'ended'})}};
+ return{onPartial:fn=>h.p.push(fn),onFinal:fn=>h.f.push(fn),onState:fn=>h.s.push(fn),
+  start:()=>{try{make();want=true;r.start();return Promise.resolve()}catch(e){return Promise.reject(e)}},
+  stop:()=>{want=false;try{r&&r.stop()}catch(e){}return Promise.resolve()}}}
 function showDict(){const i=$('#inp');i.value=(base+' '+partial).trim();grow()}
 function mic(){if(DESK){try{send({type:'listen'})}catch(e){toast('The desktop app is not connected.')}return}
  if(!dict)return;if(listening){dict.stop().catch(()=>{});return}
@@ -983,7 +999,8 @@ function submit(){const i=$('#inp');const text=i.value.trim();
 $('#composer').addEventListener('submit',e=>{e.preventDefault();submit()});
 $('#inp').addEventListener('input',grow);
 $('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}});
-$('#micBtn').addEventListener('click',mic);$('#coreBtn').addEventListener('click',core);
+$('#micBtn').addEventListener('click',mic);
+{const hl=$('#hearLang');hl.innerHTML=HEAR.map(([c,n])=>`<option value="${c}">${n}</option>`).join('');hl.value=S.set.hear||'en-IN';hl.addEventListener('change',()=>{S.set.hear=hl.value;save();if(listening&&dict){dict.stop().then(()=>setTimeout(mic,300))}})}$('#coreBtn').addEventListener('click',core);
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('.nv');if(b)setMode(b.dataset.id)});
 document.querySelector('.nv[data-view=inventory]').addEventListener('click',()=>setView('inventory'));
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
