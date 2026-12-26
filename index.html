@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-look="fx">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Berry — personal AI assistant</title>
-<meta name="claude:search" content="Berry is a calm, minimal personal AI assistant with a soft glowing orb, in the style of a phone voice assistant, on a light frosted-glass background. Pick an expert mode such as business, stocks, technology, design or code and talk or type to a specialist. Business and stocks modes add a Markets tab with live quotes, a watchlist and price charts; Extras includes a school inventory tracker with items, stock levels, loans and CSV import and export. Background tasks accept follow-up questions, replies can be in English, Hindi or Hinglish, and spoken replies come in over a dozen accents. An example school can be loaded to try it out.">
+<meta name="claude:search" content="Berry is a futuristic personal AI assistant with a glowing orb and a dark neon glass look, plus a soft light look. Pick an expert field such as business, stocks, marketing or code, then talk or type to a specialist that shows its thinking live and designs field-specific images (ads, posters, charts, UI mock-ups, diagrams) in styles like Notion-style line art, bold ad, luxury, neon or 3D clay. Business and stocks modes add a live Markets tab, Extras has a school inventory tracker, and replies come in English, Hindi or Hinglish.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#0c0c10);--card:light-dark(rgba(255,255,255,.72),rgba(30,30,36,.66));--card2:light-dark(rgba(255,255,255,.9),rgba(44,44,52,.8));--line:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.09));--ink:light-dark(#1d1d1f,#f5f5f7);--dim:light-dark(#6e6e73,#a1a1a6);--acc:light-dark(#0071e3,#2997ff);--accs:light-dark(rgba(0,113,227,.1),rgba(41,151,255,.16));--up:light-dark(#16803c,#30d158);--dn:light-dark(#d70015,#ff453a);--warn:light-dark(#b25000,#ff9f0a);--sh:0 1px 2px rgba(0,0,0,.04),0 10px 34px rgba(0,0,0,.06);--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -27,7 +27,9 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}[hidden]{display:none!im
 </style>
 </head>
 <body data-s="idle">
+<div id="demoPill" hidden style="position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:80;padding:7px 14px;border-radius:999px;font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:#04121a;background:linear-gradient(90deg,#5ce1ff,#a78bfa);box-shadow:0 6px 24px rgba(92,225,255,.3);max-width:calc(100vw - 24px);text-align:center">Demo version · sample answers. Add a free Gemini key in Settings for live replies.</div>
 <div class="bgfx" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div class="grid" aria-hidden="true"></div>
 
 <style>
 .orb{display:block;position:relative;width:var(--o,120px);aspect-ratio:1;border-radius:50%;flex:none;box-shadow:0 14px 50px -12px rgba(120,110,245,.55);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
@@ -76,6 +78,7 @@ body[data-s=listening] .pill i{background:#ff2d92}body[data-s=thinking] .pill i{
 .bar h1{margin:0;font:700 24px/1.1 var(--f);letter-spacing:-.025em}
 .bar p{margin:3px 0 0;font-size:13.5px;color:var(--dim)}
 .seg{display:inline-flex;padding:3px;border-radius:11px;background:var(--line);margin-left:auto}
+.seg[hidden]+#clearBtn{margin-left:auto}
 .seg button{min-height:34px;padding:0 16px;border:0;border-radius:9px;background:transparent;font-size:14px;font-weight:500;color:var(--dim)}
 .seg button[aria-pressed=true]{background:var(--card2);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .ghost{min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--dim);font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
@@ -135,6 +138,15 @@ body[data-s=listening] .pill i{background:#ff2d92}body[data-s=thinking] .pill i{
 .body hr{border:0;border-top:1px solid var(--line);margin:1em 0}
 .body table{border-collapse:collapse;font-size:14px;min-width:100%}
 .body th,.body td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.body th{font-weight:600}
+.act{margin:.7em 0;border:1px solid var(--line);border-radius:14px;padding:12px;background:light-dark(rgba(0,0,0,.02),rgba(92,225,255,.04));display:grid;gap:8px}
+.act h4{margin:0;font-size:13px;font-weight:600;color:var(--acc);letter-spacing:.04em;text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.act label{display:grid;gap:3px;font-size:12px;color:var(--dim)}
+.act input,.act textarea{font:inherit;font-size:14px;color:var(--ink);background:light-dark(#fff,rgba(0,0,0,.3));border:1px solid var(--line);border-radius:9px;padding:7px 9px;width:100%;box-sizing:border-box}
+.act textarea{min-height:110px;resize:vertical}
+.act .row{display:flex;flex-wrap:wrap;gap:6px}
+.act .row a,.act .row button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:13px;font-weight:600;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.act .row a.pri{background:var(--acc);color:#04121a;border-color:transparent}
+.act .warn{font-size:12.5px;color:#ffb86b}
 .code{margin:.6em 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:light-dark(#fafafa,#16161b)}
 .code .ch{display:flex;align-items:center;justify-content:space-between;padding:3px 6px 3px 12px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--dim)}
 .code pre{margin:0;padding:12px 14px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -151,6 +163,7 @@ body[data-s=listening] .pill i{background:#ff2d92}body[data-s=thinking] .pill i{
 .live{display:none;padding:4px 10px 0;font-size:13px;color:#ff2d92;font-weight:500}body[data-s=listening] .live{display:block}
 textarea{display:block;width:100%;border:0;background:transparent;resize:none;padding:8px 10px;font-size:16px;line-height:1.5;max-height:180px;outline:none}
 textarea::placeholder{color:var(--dim)}
+#inp:focus-visible{outline:none}
 .crow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
 .opts,.cta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tog,.sel{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--dim);display:inline-flex;align-items:center;gap:6px;font-size:13px}
@@ -164,24 +177,33 @@ textarea::placeholder{color:var(--dim)}
   <section class="view" id="vChat">
     <div class="log" id="log">
       <div class="empty" id="empty">
-        <button class="coreBtn" id="coreBtn" aria-label="Tap to talk"><span class="orb" style="--o:150px"><i class="o1"></i><i class="o2"></i><i class="o3"></i></span></button>
+        <button class="coreBtn" id="coreBtn" aria-label="Tap to talk"><span class="halo" aria-hidden="true"><i></i><i></i><i></i></span><span class="orb" style="--o:150px"><i class="o1"></i><i class="o2"></i><i class="o3"></i></span></button>
         <h2 id="greet">Good evening.</h2>
         <p class="sub" id="sub">Business mode. Tap the orb to talk, or type below.</p>
         <div class="chips" id="chips"></div>
+        <p class="ctl">Create an image</p>
+        <div class="chips" id="ichips"></div>
       </div>
       <div class="msgs" id="msgs"></div>
     </div>
     <form class="composer" id="composer" autocomplete="off">
       <div class="live">Listening… tap the mic to finish</div>
+      <div class="refbar" id="refBar" hidden><span>Editing image: <b id="refName"></b></span><button type="button" id="refX" aria-label="Stop editing this image">×</button></div>
+      <div class="iopts" id="imgOpts" hidden><div class="styl" id="styleRow" role="radiogroup" aria-label="Image style"></div><select class="sel" id="imgSize" aria-label="Image size"><option value="auto">Auto size</option><option value="1:1">Square 1:1</option><option value="4:5">Portrait 4:5</option><option value="9:16">Story 9:16</option><option value="16:9">Wide 16:9</option><option value="2:3">Book 2:3</option><option value="3:1">Banner 3:1</option></select></div>
+      <div class="atts" id="attRow" hidden></div>
       <textarea id="inp" rows="1" placeholder="Ask Berry…" aria-label="Message"></textarea>
       <div class="crow">
         <div class="opts">
           <button type="button" class="tog" id="webBtn" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Live web</button>
+          <button type="button" class="tog" id="imgBtn" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 8.5h.01"/></svg>Image</button>
           <button type="button" class="tog" id="bgBtn" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Background</button>
           <select class="sel" id="depth" aria-label="Thinking depth"><option value="quick">Quick</option><option value="default">Standard</option><option value="complex">Deep think</option></select>
         </div>
         <div class="cta">
           <select class="sel" id="hearLang" aria-label="Language you speak" title="Language you speak" hidden></select>
+          <input type="file" id="fileIn" multiple hidden accept="image/*,.pdf,.txt,.md,.csv,.tsv,.json,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.cs,.go,.rs,.rb,.php,.sql,.html,.css,.xml,.yaml,.yml,.log,.ini">
+          <button type="button" class="rb" id="attBtn" aria-label="Add files" title="Add files"><svg class="i" viewBox="0 0 24 24"><path d="M20.5 11.5l-8.2 8.2a5 5 0 01-7.1-7.1l8.5-8.5a3.3 3.3 0 014.7 4.7l-8.5 8.5a1.7 1.7 0 01-2.4-2.4l7.8-7.8"/></svg></button>
+          <button type="button" class="rb" id="liveBtn" aria-label="Live conversation" title="Live conversation" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button>
           <button type="button" class="rb" id="micBtn" aria-label="Voice input" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></button>
           <button type="submit" class="rb" id="sendBtn" aria-label="Send"></button>
         </div>
@@ -385,14 +407,19 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;background:none}
 <dialog id="dlg">
   <div class="dh"><h2>Settings</h2><button class="ib" id="dlgClose" aria-label="Close settings"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="db">
+    <h3>Appearance</h3>
+    <label class="fr">Look<select id="sLook"><option value="fx">Futuristic (dark, glowing)</option><option value="soft">Soft (light frosted glass)</option></select></label>
+    <label class="ck"><input type="checkbox" id="sThink">Show how Berry thinks before each answer</label>
+    <label class="ck"><input type="checkbox" id="sReview">Let Berry check each image and fix any flaws before showing it (sharper, a little slower)</label>
     <h3>Identity</h3>
     <label class="fr" id="gemRow" hidden>Google Gemini key (free)<input type="password" id="sGem" autocomplete="off" placeholder="Paste your key from aistudio.google.com/apikey"><span class="fine">Saved only in this browser. To let every visitor get answers, paste it into GEMINI_KEY in index.html.</span></label>
     <label class="fr">Assistant name<input type="text" id="sName" maxlength="24"></label>
     <label class="fr">What should Berry call you?<input type="text" id="sUser" maxlength="40" placeholder="Your name"></label>
-    <label class="fr">Reply language<select id="sLang"><option value="auto">Auto — match the language I write in</option><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option><option value="hinglish">Hinglish</option></select></label>
+    <label class="fr">Reply language<select id="sLang"><option value="auto">Auto — match the language I write in</option><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option><option value="hinglish">Hinglish</option><option value="gu">ગુજરાતી (Gujarati)</option><option value="mr">मराठी (Marathi)</option></select></label>
     <label class="fr">Answer length<select id="sLen"><option value="brief">Brief</option><option value="balanced">Balanced</option><option value="detailed">Detailed</option></select></label>
     <h3>Custom specialist mode</h3>
     <label class="fr">Mode name<input type="text" id="sCName" maxlength="24" placeholder="e.g. Real estate"></label>
+    <label class="fr">Contacts (one per line: name, email, phone)<textarea id="sContacts" maxlength="4000" placeholder="Riya, riya@example.com, +91 98765 43210&#10;Dad, , +91 90000 00000"></textarea></label>
     <label class="fr">Field and persona<textarea id="sCField" maxlength="400" placeholder="e.g. A veteran real-estate investor covering buying, renting, financing and valuation"></textarea></label>
     <h3>Voice</h3>
     <label class="ck" id="spkRow"><input type="checkbox" id="sSpeak">Speak replies aloud, sentence by sentence</label>
@@ -469,8 +496,179 @@ input[type=range]{accent-color:var(--acc);padding:0;border:0;background:none}
     </div>
   </form>
 </dialog>
+<dialog id="liveDlg" aria-label="Live conversation">
+  <div class="lvw">
+    <div class="lvtop"><span class="lvtag"><i></i>Live</span><span id="lvMode"></span><select class="sel" id="lvLang" aria-label="Language you speak"><option value="">Auto language</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option><option value="mr">मराठी</option></select></div>
+    <button type="button" class="lvorb" id="lvOrb" aria-label="Tap to talk or interrupt"><canvas class="lvnn" aria-hidden="true"></canvas><span class="halo" aria-hidden="true"><i></i><i></i><i></i></span><span class="orb" style="--o:110px"><i class="o1"></i><i class="o2"></i><i class="o3"></i></span></button>
+    <p class="lvst" id="lvSt">Starting…</p>
+    <p class="lvyou" id="lvYou"></p>
+    <p class="lvsay" id="lvSay"></p>
+    <div class="lvctl"><label>Voice<select class="sel" id="lvVoice" aria-label="Voice accent"></select></label><label>Hindi/Gujarati voice<select class="sel" id="lvIv" aria-label="Indian language voice"><option value="rounded">Rounded (plain)</option><option value="glassy">Glassy (crisp)</option><option value="buttery">Buttery (deep)</option><option value="airy">Airy (soft)</option></select></label><label>Speed<select class="sel" id="lvRate" aria-label="Speaking speed"><option value="0.8">Slow</option><option value="0.9">Relaxed</option><option value="1">Normal</option><option value="1.1">Brisk</option><option value="1.25">Fast</option></select></label></div>
+    <div class="lvbar"><button type="button" class="ghost" id="lvMute">Pause mic</button><button type="button" class="lvend" id="lvEnd">End</button></div>
+  </div>
+</dialog>
+<dialog id="lbDlg" aria-label="Image">
+  <div class="lbw"><img id="lbImg" alt=""><div class="lbb"><span id="lbCap"></span><button type="button" class="ghost" data-lb="png">PNG</button><button type="button" class="ghost" data-lb="svg">SVG</button><button class="ib" id="lbClose" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+</dialog>
 <datalist id="catList"></datalist><datalist id="locList"></datalist>
 <div class="toasts" id="toasts" aria-live="polite"></div>
+<style>
+/* ===== thinking view ===== */
+.think{margin:6px 0 8px;border:1px solid var(--line);border-radius:14px;background:light-dark(rgba(0,0,0,.02),rgba(255,255,255,.03))}
+.think summary{display:flex;align-items:center;gap:9px;min-height:42px;padding:0 12px;cursor:pointer;list-style:none;font-size:13.5px;color:var(--dim);border-radius:14px}
+.think summary::-webkit-details-marker{display:none}
+.think summary b{font-weight:600;color:var(--ink)}
+.think .tl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.think .tt{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--acc)}
+.think .chev{width:16px;height:16px;transition:transform .2s}.think[open] .chev{transform:rotate(90deg)}
+.neur{width:22px;height:22px;flex:none;overflow:visible}
+.neur path{fill:none;stroke:var(--acc);stroke-width:1;opacity:.5}
+.neur circle{fill:var(--acc);transform-box:fill-box;transform-origin:center}
+.think.run .neur circle{animation:nfire 1.4s ease-in-out infinite}
+.think.run .neur circle:nth-of-type(2){animation-delay:.15s}.think.run .neur circle:nth-of-type(3){animation-delay:.3s}.think.run .neur circle:nth-of-type(4){animation-delay:.45s}.think.run .neur circle:nth-of-type(5){animation-delay:.6s}.think.run .neur circle:nth-of-type(6){animation-delay:.75s}
+.think.run .neur path{stroke-dasharray:2 2;animation:nflow .7s linear infinite}
+@keyframes nfire{50%{opacity:.25;transform:scale(.6)}}@keyframes nflow{to{stroke-dashoffset:-4}}
+.nnwrap{position:relative;margin:0 12px 10px;height:132px;border-radius:12px;overflow:hidden;background:radial-gradient(120% 140% at 50% 0%,rgba(92,225,255,.10),rgba(167,139,250,.06) 45%,transparent 75%),light-dark(rgba(0,0,0,.025),rgba(0,0,0,.25));border:1px solid light-dark(rgba(0,0,0,.06),rgba(140,190,255,.12))}
+.think:not(.run) .nnwrap{display:none}
+.nnwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nnlab{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:space-around;font:500 10px/1 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);opacity:.75;pointer-events:none}
+.nnstat{position:absolute;top:7px;right:9px;font:500 10.5px/1 ui-monospace,monospace;color:var(--acc);opacity:.85;font-variant-numeric:tabular-nums;pointer-events:none}
+.lvnn{position:absolute;left:50%;top:50%;width:300px;height:300px;transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .4s}
+#liveDlg[data-s=thinking] .lvnn,#liveDlg[data-s=speaking] .lvnn,#liveDlg[data-s=listening] .lvnn{opacity:1}
+.lvorb{isolation:isolate}.lvorb .orb,.lvorb .halo{z-index:1}
+.stage{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}.stage:empty{display:none}
+.stage span{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.stage span.on{color:var(--acc);border-color:var(--acc);box-shadow:0 0 12px -3px var(--acc)}
+.stage span.ok{color:var(--up)}
+.steps{position:relative;margin:0;padding:0 14px 12px 36px;list-style:none;display:grid;gap:7px;font-size:13.5px;line-height:1.5;color:var(--dim)}.steps:empty{display:none}
+.steps::before{content:"";position:absolute;left:19px;top:7px;bottom:18px;width:1px;background:linear-gradient(var(--acc),transparent)}
+.steps li{position:relative;animation:stepin .35s ease both}
+.steps li::before{content:"";position:absolute;left:-21px;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--card2);border:1.5px solid var(--acc)}
+.steps li.cur{color:var(--ink)}
+.steps li.cur::before{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.steps li.cur::after{content:"";display:inline-block;width:7px;height:1.05em;margin-left:3px;vertical-align:-.15em;background:var(--acc);animation:blink .9s steps(2) infinite}
+@keyframes stepin{from{opacity:0;transform:translateY(4px)}}
+/* ===== image studio ===== */
+.gen{margin:6px 0 0;max-width:680px}
+.gframe{position:relative;aspect-ratio:var(--ar,16/10);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:light-dark(#eef1f7,#060912);display:grid;place-items:center}
+.gframe img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.gframe .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:13.5px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px}
+.gframe.drawn .ph{inset:auto 10px 10px auto;padding:4px 11px;border-radius:999px;background:rgba(4,8,18,.6);color:#e8f6ff;font-size:12px;font-variant-numeric:tabular-nums;backdrop-filter:blur(6px)}
+.gframe .scan{position:absolute;inset:0 0 auto;height:34%;transform:translateY(-100%);background:linear-gradient(180deg,transparent,rgba(92,225,255,.14) 70%,rgba(92,225,255,.45));border-bottom:1px solid rgba(140,235,255,.8);animation:scan 2.4s cubic-bezier(.5,0,.5,1) infinite;pointer-events:none}
+@keyframes scan{to{transform:translateY(300%)}}
+.gen.run .gframe{box-shadow:0 0 0 1px rgba(92,225,255,.35),0 0 44px -12px rgba(92,225,255,.55)}
+.gen figcaption{margin-top:8px;font-weight:600;font-size:15px}
+.ik{display:inline-flex;align-items:center;gap:4px;margin-right:7px;padding:1px 8px 1px 6px;border-radius:999px;background:rgba(255,255,255,.2);font-size:12px;font-weight:600;vertical-align:1px}.ik svg{width:13px;height:13px}
+.ctl{margin:20px 0 8px;font-size:12.5px;font-weight:600;color:var(--dim)}
+.ichip{display:flex;align-items:flex-start;gap:9px}.ichip svg{color:var(--acc);margin-top:1px}
+.ichip small{display:block;margin-top:4px;font-size:12px;color:var(--dim)}
+.iopts{display:flex;align-items:center;gap:8px;margin:0 2px 6px;min-width:0}.iopts[hidden]{display:none}
+.styl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:2px 0}.styl::-webkit-scrollbar{display:none}
+.sty{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px 0 5px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--dim);font-size:12.5px;white-space:nowrap}
+.sty i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
+.sty[aria-checked=true]{color:var(--ink);border-color:var(--acc);background:var(--accs)}
+#imgSize{flex:none}
+.atts{display:flex;flex-wrap:wrap;gap:6px;margin:2px 4px 6px}.atts[hidden]{display:none}
+.att{display:inline-flex;align-items:center;gap:7px;max-width:240px;min-height:36px;padding:3px 4px 3px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card2);font-size:12.5px}
+.att img,.att .fi{width:30px;height:30px;border-radius:8px;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--accs);color:var(--acc)}.att .fi svg{width:16px;height:16px}
+.att span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.att small{color:var(--dim);flex:none}
+.att button{border:0;background:transparent;color:var(--dim);width:28px;height:28px;border-radius:50%;font-size:17px;flex:none}
+.bfiles{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.bfiles span{display:inline-flex;align-items:center;gap:4px;padding:1px 8px 1px 6px;border-radius:999px;background:rgba(255,255,255,.2);font-size:12px;font-weight:600}.bfiles svg{width:13px;height:13px}
+.composer.drop{outline:2px dashed var(--acc);outline-offset:3px}
+#liveBtn{background:linear-gradient(135deg,#5ce1ff,#a78bfa);color:#05070f}
+#liveDlg{position:fixed;inset:auto 24px 24px auto;z-index:60;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 48px);margin:0;padding:0;border:1px solid rgba(130,190,255,.25);border-radius:26px;background:radial-gradient(120% 80% at 50% 20%,#141a3a,#070a16 75%);color:#eef3ff;box-shadow:0 24px 70px -10px rgba(0,0,0,.6),0 0 0 1px rgba(92,225,255,.08);overflow:auto}
+@media (max-width:700px){#liveDlg{inset:auto 12px 12px 12px;width:auto}}
+.lvw{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 18px 18px;text-align:center}
+.lvtop{align-self:stretch;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lvtag{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:rgba(255,80,120,.16);color:#ff9db5;font-size:13px;font-weight:600}.lvtag i{width:8px;height:8px;border-radius:50%;background:#ff4f7a;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+#lvMode{color:#9fb0d8;font-size:13px;flex:1;text-align:left}
+#lvLang{color:#cfe0ff;border-color:rgba(255,255,255,.18)}
+.lvorb{border:0;background:transparent;position:relative;width:170px;height:170px;display:grid;place-items:center;cursor:pointer}
+.lvorb .orb{transition:transform .35s}
+#liveDlg[data-s=listening] .lvorb .orb{animation:breathe 1.6s ease-in-out infinite}
+#liveDlg[data-s=speaking] .lvorb .orb{animation:breathe .7s ease-in-out infinite}
+#liveDlg[data-s=thinking] .lvorb .orb{animation:spin 2.4s linear infinite}
+#liveDlg[data-s=paused] .lvorb .orb{filter:grayscale(.8) brightness(.7)}
+@keyframes breathe{50%{transform:scale(1.08)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lvst{margin:0;font:600 17px/1.2 var(--hf,inherit)}
+.lvyou{margin:0;color:#9fb0d8;font-size:14px}
+.lvsay{margin:0;max-height:120px;overflow:auto;font-size:15px;line-height:1.45;color:#eef3ff}
+.lvbar{display:flex;gap:10px;margin-top:6px}
+.lvctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:12px;color:#9fb0d8}.lvctl label{display:flex;align-items:center;gap:6px}.lvctl .sel{color:#cfe0ff;border-color:rgba(255,255,255,.18);min-height:32px;max-width:170px}
+.lvbar button{min-height:42px;padding:0 20px;border-radius:999px;font-size:14px}
+.lvend{border:0;background:#ff4f7a;color:#fff;font-weight:600}
+#lvMute{color:#cfe0ff;border-color:rgba(255,255,255,.2)}
+@media (prefers-reduced-motion:reduce){#liveDlg .lvorb .orb{animation:none!important}}
+.refbar{display:flex;align-items:center;gap:8px;margin:2px 4px 2px;padding:4px 4px 4px 12px;border-radius:14px;background:var(--accs);color:var(--acc);font-size:13px}.refbar[hidden]{display:none}.refbar b{font-weight:600}.refbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.refbar button{border:0;background:transparent;color:inherit;width:32px;height:32px;border-radius:50%;font-size:19px;line-height:1}
+#lbDlg{width:min(1240px,96vw);background:#05070f;color:#eaf0ff}
+.lbw img{display:block;width:100%;max-height:78dvh;object-fit:contain;background:#05070f}
+.lbb{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-top:1px solid rgba(255,255,255,.08)}.lbb span{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbb .ghost{color:#cfe9ff;border-color:rgba(255,255,255,.16)}.lbb .ib{background:transparent;color:#eaf0ff;border-color:rgba(255,255,255,.16)}
+.coreBtn{position:relative}.halo,.grid{display:none}
+/* ===== futuristic look ===== */
+html:root[data-look=fx]{color-scheme:dark;--bg:#04060d;--card:rgba(12,16,32,.58);--card2:rgba(18,23,44,.78);--line:rgba(140,190,255,.13);--ink:#eaf0ff;--dim:#95a2c9;--acc:#5ce1ff;--accs:rgba(92,225,255,.13);--up:#3ef0a0;--dn:#ff5c7a;--warn:#ffb547;--sh:0 1px 0 rgba(255,255,255,.05) inset,0 24px 60px -24px rgba(0,0,0,.8);--hf:"Space Grotesk",var(--f)}
+:root[data-look=fx] body{background:radial-gradient(1100px 700px at 82% -12%,rgba(120,92,255,.2),transparent 62%),radial-gradient(900px 620px at -6% 112%,rgba(0,200,255,.16),transparent 60%),#04060d}
+:root[data-look=fx] .bgfx{opacity:.3!important;filter:blur(90px)}
+:root[data-look=fx] .bgfx .b1{background:#2563ff;animation:drift 28s ease-in-out infinite alternate}
+:root[data-look=fx] .bgfx .b2{background:#b03cff;animation:drift 34s ease-in-out infinite alternate-reverse}
+:root[data-look=fx] .bgfx .b3{background:#00c2d8;animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(7vw,5vh) scale(1.15)}}
+:root[data-look=fx] .grid{display:block;position:fixed;inset:0;z-index:1;pointer-events:none;background-image:radial-gradient(1.2px 1.2px at 12% 22%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 68% 14%,rgba(255,255,255,.55),transparent),radial-gradient(1.4px 1.4px at 86% 64%,rgba(180,230,255,.6),transparent),radial-gradient(1px 1px at 32% 78%,rgba(255,255,255,.45),transparent),radial-gradient(1px 1px at 54% 46%,rgba(255,255,255,.35),transparent),linear-gradient(rgba(92,225,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(92,225,255,.05) 1px,transparent 1px);background-size:auto,auto,auto,auto,auto,46px 46px,46px 46px;-webkit-mask-image:radial-gradient(ellipse 75% 65% at 50% 40%,#000 25%,transparent 85%);mask-image:radial-gradient(ellipse 75% 65% at 50% 40%,#000 25%,transparent 85%)}
+:root[data-look=fx] .card{background:linear-gradient(180deg,rgba(20,26,52,.6),rgba(8,11,24,.62));border-color:rgba(130,190,255,.14);backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35)}
+:root[data-look=fx] .main::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(92,225,255,.55),rgba(120,92,255,.12) 30%,transparent 55%,rgba(255,79,216,.35));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:3}
+:root[data-look=fx] .main{position:relative}
+:root[data-look=fx] .brand,:root[data-look=fx] .bar h1,:root[data-look=fx] .empty h2,:root[data-look=fx] .dh h2,:root[data-look=fx] .ihead h3,:root[data-look=fx] .drawer h2{font-family:var(--hf)}
+:root[data-look=fx] .bar h1{letter-spacing:-.01em}
+:root[data-look=fx] .empty h2{letter-spacing:-.02em;background:linear-gradient(92deg,#ffffff 15%,#a8ecff 55%,#d7c2ff 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-look=fx] .pill{background:rgba(10,14,30,.6);border-color:rgba(130,190,255,.16)}
+:root[data-look=fx] .pill i{box-shadow:0 0 10px 1px var(--up)}
+:root[data-look=fx] body[data-s=thinking] .pill i{box-shadow:0 0 10px 1px var(--acc)}
+:root[data-look=fx] .ib{background:rgba(10,14,30,.55);border-color:rgba(130,190,255,.16)}
+:root[data-look=fx] .ib:hover{border-color:rgba(92,225,255,.5);box-shadow:0 0 16px -4px rgba(92,225,255,.6)}
+:root[data-look=fx] .nv{color:#c8d1f0}
+:root[data-look=fx] .nv:hover{background:rgba(92,225,255,.07)}
+:root[data-look=fx] .nv[aria-current=true]{background:linear-gradient(90deg,rgba(92,225,255,.17),rgba(92,225,255,.03));color:#fff;box-shadow:inset 0 0 0 1px rgba(92,225,255,.28),0 0 20px -8px rgba(92,225,255,.7)}
+:root[data-look=fx] .nv[aria-current=true] svg{color:var(--acc);filter:drop-shadow(0 0 5px rgba(92,225,255,.9))}
+:root[data-look=fx] .sys b{color:#fff}
+:root[data-look=fx] .btn{background:var(--acc);color:#03121a;box-shadow:0 0 22px -6px rgba(92,225,255,.7)}
+:root[data-look=fx] .btn.sec{background:var(--accs);color:var(--acc);box-shadow:none}
+:root[data-look=fx] .btn.no{background:var(--line);color:var(--ink);box-shadow:none}
+:root[data-look=fx] #sendBtn{background:radial-gradient(circle at 32% 28%,#c8f6ff,#5ce1ff 45%,#2a8dff);color:#03121a;box-shadow:0 0 0 1px rgba(92,225,255,.5),0 0 24px -2px rgba(92,225,255,.55)}
+:root[data-look=fx] #sendBtn.stop{background:var(--dn);color:#fff;box-shadow:0 0 22px -4px rgba(255,92,122,.7)}
+:root[data-look=fx] .rb{background:rgba(255,255,255,.06)}
+:root[data-look=fx] .bub,:root[data-look=fx] .fq{background:linear-gradient(135deg,rgba(92,225,255,.22),rgba(120,92,255,.24));border:1px solid rgba(92,225,255,.36);color:#f2fbff;box-shadow:0 10px 30px -14px rgba(92,225,255,.6)}
+:root[data-look=fx] .badge{color:#03121a}
+:root[data-look=fx] .composer{background:rgba(8,12,26,.82);border-color:rgba(130,190,255,.18);box-shadow:0 22px 50px -20px rgba(0,0,0,.9)}
+:root[data-look=fx] .composer:focus-within{border-color:rgba(92,225,255,.65);box-shadow:0 0 0 1px rgba(92,225,255,.35),0 0 30px -6px rgba(92,225,255,.4)}
+:root[data-look=fx] .chip{background:rgba(14,19,40,.72);border-color:rgba(130,190,255,.14);transition:border-color .2s,box-shadow .2s,transform .2s}
+:root[data-look=fx] .chip:hover{border-color:rgba(92,225,255,.6);box-shadow:0 0 22px -8px rgba(92,225,255,.8);transform:translateY(-1px)}
+:root[data-look=fx] .tog[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(92,225,255,.4),0 0 14px -6px rgba(92,225,255,.8)}
+:root[data-look=fx] .seg{background:rgba(255,255,255,.05)}
+:root[data-look=fx] .seg button[aria-pressed=true]{background:rgba(92,225,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(92,225,255,.35)}
+:root[data-look=fx] .code{background:#060912;border-color:rgba(130,190,255,.14)}
+:root[data-look=fx] .tile.on{box-shadow:0 0 0 1px var(--acc),0 0 26px -8px rgba(92,225,255,.8)}
+:root[data-look=fx] .chart .ln{filter:drop-shadow(0 0 6px rgba(92,225,255,.65))}
+:root[data-look=fx] dialog{background:rgba(10,14,30,.94);border:1px solid rgba(130,190,255,.18)}
+:root[data-look=fx] .drawer{background:rgba(8,12,26,.92);border-left:1px solid rgba(130,190,255,.14)}
+:root[data-look=fx] .toast{background:#0c1328;color:#eaf0ff;border:1px solid rgba(92,225,255,.3)}
+:root[data-look=fx] .coreBtn .orb{box-shadow:0 0 70px -8px rgba(92,225,255,.6),0 0 140px -30px rgba(255,79,216,.55)}
+:root[data-look=fx] .halo{display:block;position:absolute;inset:-40px;pointer-events:none;perspective:700px}
+:root[data-look=fx] .halo i{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(92,225,255,.34);animation:orbit 12s linear infinite}
+:root[data-look=fx] .halo i:nth-child(2){inset:14px;border-color:rgba(255,79,216,.32);--ry:62deg;animation-duration:9s;animation-direction:reverse}
+:root[data-look=fx] .halo i:nth-child(3){inset:-16px;border-style:dashed;border-color:rgba(150,120,255,.3);--ry:-58deg;animation-duration:18s}
+:root[data-look=fx] .halo i::before{content:"";position:absolute;top:-3px;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:#d2f7ff;box-shadow:0 0 10px 2px #5ce1ff}
+@keyframes orbit{from{transform:rotateY(var(--ry,0deg)) rotateX(72deg) rotateZ(0deg)}to{transform:rotateY(var(--ry,0deg)) rotateX(72deg) rotateZ(360deg)}}
+:root[data-look=fx] body[data-s=thinking] .halo i{animation-duration:2.6s}
+:root[data-look=fx] body[data-s=listening] .halo i{border-color:rgba(255,45,146,.6)}
+:root[data-look=fx] .think{background:linear-gradient(180deg,rgba(92,225,255,.06),rgba(92,225,255,.015));border-color:rgba(92,225,255,.2)}
+:root[data-look=fx] .gframe{border-color:rgba(130,190,255,.18)}
+:root[data-look=fx] ::selection{background:rgba(92,225,255,.35)}
+:root[data-look=fx] *{scrollbar-color:rgba(130,190,255,.22) transparent}
+:root[data-look=fx] .app>*{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}:root[data-look=fx] .app>.main{animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media(max-width:620px){:root[data-look=fx] .halo{inset:-26px}}
+</style>
 
 <script>
 {
@@ -478,26 +676,77 @@ const $=s=>document.querySelector(s),E=t=>document.createElement(t);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const DESK=location.protocol==='http:'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const IC={business:'M4 8h16v11H4zM9 8V5h6v3M4 13h16',markets:'M3 17l6-6 4 4 8-8M15 7h6v6',tech:'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',design:'M3 4h18v16H3zM3 9h18M9 9v11',code:'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',marketing:'M3 10v4h4l8 5V5L7 10zM18 9a4 4 0 010 6',writing:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',productivity:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',custom:'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',copy:'M8 8h12v12H8zM4 16V4h12',speak:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6',send:'M12 19V5M5 12l7-7 7 7',stop:'M8 8h8v8H8z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',retry:'M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5',chat:'M4 5h16v11H9l-5 4z',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',edit:'M4 20h4L19 9l-4-4L4 16z',out:'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'};
+const IC={attach:'M20.5 11.5l-8.2 8.2a5 5 0 01-7.1-7.1l8.5-8.5a3.3 3.3 0 014.7 4.7l-8.5 8.5a1.7 1.7 0 01-2.4-2.4l7.8-7.8',wave:'M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4',file:'M6 3h8l4 4v14H6zM14 3v4h4',business:'M4 8h16v11H4zM9 8V5h6v3M4 13h16',markets:'M3 17l6-6 4 4 8-8M15 7h6v6',tech:'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',design:'M3 4h18v16H3zM3 9h18M9 9v11',code:'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',marketing:'M3 10v4h4l8 5V5L7 10zM18 9a4 4 0 010 6',writing:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',productivity:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',custom:'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',copy:'M8 8h12v12H8zM4 16V4h12',speak:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6',send:'M12 19V5M5 12l7-7 7 7',stop:'M8 8h8v8H8z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',retry:'M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5',chat:'M4 5h16v11H9l-5 4z',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',edit:'M4 20h4L19 9l-4-4L4 16z',out:'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 8.5h.01',dl:'M12 4v11M7 10l5 5 5-5M5 20h14',expand:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 
 /* ---------------- modes (keep in sync with berry/core/modes.py) ---------------- */
 const MODES=[
- {id:'business',name:'Business',desc:'Strategy, startups, pricing and operations — plus live markets.',mk:true,role:'a seasoned founder, CEO and management consultant who has built, scaled and sold companies and follows the stock market closely',scope:'business strategy, startups, business models, operations, sales, pricing, company finance, management, hiring, negotiation, entrepreneurship, and companies\' stock-market performance',chips:['Stress-test my idea: a meal-prep subscription for office workers','Write a one-page business plan for a specialty coffee café','How should I price a B2B SaaS product?','How are Indian IT stocks doing this week, and why?']},
- {id:'markets',name:'Stocks & markets',desc:'Valuation, charts, portfolios and market moves — like a broker at your desk.',mk:true,role:'a veteran stockbroker and equity research analyst who reads markets daily',scope:'stocks, equity research, valuation, technical and fundamental analysis, mutual funds, ETFs, indices, bonds, commodities, currencies, crypto markets, portfolio construction and market news',web:true,chips:['What moved the Indian and US markets today?','Analyze Reliance Industries: valuation, trend and risks','Give me a checklist for evaluating a stock before buying','SIP vs lump sum in a volatile market'],extra:'Analyse like a professional broker: valuation multiples, earnings, technical levels, risk, position-sizing maths and scenarios, using live data. You are not the user\'s licensed adviser: lay out the bull case, bear case, key levels and what would change the picture rather than telling them to buy or sell or how much of their money to put in, and note once, briefly, that this is not licensed advice. If the user gives their own capital, risk percentage and stop level, you may compute the position size those rules imply. If you have no live web results, say prices may be out of date.'},
- {id:'tech',name:'Technology',desc:'AI, cloud, gadgets and the tech industry — explained by a CTO.',role:'a CTO and technology analyst who tracks hardware, software, AI, cloud and the tech industry',scope:'technology, gadgets, AI, cloud, cybersecurity concepts, networking, software products, tech careers and the tech industry',chips:['Explain how large language models actually work','Which cloud setup fits a 10-person startup?','Compare 5G, Wi-Fi 7 and satellite internet','What tech trends should I watch next year?']},
- {id:'design',name:'Web design',desc:'Layout, type, colour and UX — critiqued by a senior designer.',role:'a senior product and web designer with a sharp eye for layout, typography, colour and UX',scope:'web and UI design, UX, layout, typography, colour, design systems, accessibility, landing pages, portfolios and design tools',chips:['Structure a landing page for a fintech app','Pick a colour palette and font pairing for a luxury brand','What makes a dashboard easy to scan?','Mobile-first checklist for a portfolio site']},
- {id:'code',name:'Code',desc:'Write, debug and review code — with a principal engineer.',role:'a principal software engineer fluent in Python, JavaScript/TypeScript, SQL, Java, C++ and system design',scope:'programming, debugging, code review, algorithms, APIs, databases, DevOps and software architecture',chips:['Write a Python script that renames files by date','Explain async/await in JavaScript with examples','Design a REST API for a to-do app','Should I store sessions in JWTs or cookies?'],extra:'Give complete, runnable code in fenced blocks with a language tag, then a short explanation.'},
- {id:'marketing',name:'Marketing',desc:'Campaigns, brand, social and growth — planned like a CMO.',role:'a growth marketer and brand strategist who has run campaigns for startups and big brands',scope:'marketing, branding, social media, content, SEO, ads, campaign copywriting, funnels and growth',chips:['Plan a 30-day Instagram launch for a skincare brand','Write 5 ad headlines for a fitness app','How do I lower customer acquisition cost?','Outline an email welcome sequence']},
- {id:'writing',name:'Writing',desc:'Drafts, edits, emails and posts — from a professional editor.',role:'a sharp editor and professional writer',scope:'writing, editing, emails, posts, essays, speeches, scripts, grammar and tone',chips:['Write a confident cold email to an investor','Turn bullet notes into a polished LinkedIn post','Give me a structure for a 5-minute speech','What makes writing sound confident?']},
- {id:'productivity',name:'Productivity',desc:'Plans, routines and priorities — run by your chief of staff.',role:'a world-class chief of staff and executive assistant',scope:'planning, scheduling, time management, habits, goals, focus, decision-making and organising work and life',chips:['Plan my day: 3 deep-work blocks, gym and email','Build me a weekly review routine','How do I stop procrastinating on big projects?','Turn my goals into a 90-day plan']},
+ {id:'business',src:'Harvard Business Review, McKinsey and BCG insights, Y Combinator and Paul Graham essays, Peter Drucker, Michael Porter, Clayton Christensen, Aswath Damodaran on valuation, company annual reports and earnings calls, Economic Times, Mint, Business Standard, Bloomberg and Reuters',name:'Business',desc:'Strategy, startups, pricing and operations — plus live markets.',mk:true,role:'a seasoned founder, CEO and management consultant who has built, scaled and sold companies and follows the stock market closely',scope:'business strategy, startups, business models, operations, sales, pricing, company finance, management, hiring, negotiation, entrepreneurship, and companies\' stock-market performance',chips:['Stress-test my idea: a meal-prep subscription for office workers','Write a one-page business plan for a specialty coffee café','How should I price a B2B SaaS product?','How are Indian IT stocks doing this week, and why?']},
+ {id:'markets',src:'NSE and BSE filings and announcements, SEBI circulars, RBI data, company annual reports, quarterly results and investor presentations, concall transcripts, Screener.in, Moneycontrol, Tickertape, Trendlyne, Value Research for funds, AMFI, Economic Times Markets, Mint, Business Standard, Bloomberg, Reuters, SEC EDGAR for US stocks, Aswath Damodaran\'s valuation data, and classics like Benjamin Graham, Philip Fisher and Peter Lynch',name:'Stocks & markets',desc:'Valuation, charts, portfolios and market moves — like a broker at your desk.',mk:true,role:'a veteran stockbroker and equity research analyst who reads markets daily',scope:'stocks, equity research, valuation, technical and fundamental analysis, mutual funds, ETFs, indices, bonds, commodities, currencies, crypto markets, portfolio construction and market news',web:true,chips:['What moved the Indian and US markets today?','Analyze Reliance Industries: valuation, trend and risks','Give me a checklist for evaluating a stock before buying','SIP vs lump sum in a volatile market'],extra:'Research like a top equity research desk before answering. For any stock question: (1) use live web search to pull the latest price, 52-week range, market cap, P/E, P/B, EV/EBITDA, ROE, ROCE, debt to equity, promoter holding and pledges, FII and DII trend, and the last 4 quarters of revenue and profit growth, from NSE/BSE, Screener.in, Moneycontrol, Tickertape or the company\'s latest results; (2) compare valuation with its own 5-year average and 2 or 3 listed peers; (3) read the technicals: trend versus the 50 and 200 day moving averages, RSI, support and resistance, volume; (4) check recent news, management commentary, sector tailwinds and red flags. Then give a clear analyst-style verdict on its own line, one of Buy, Accumulate on dips, Hold, Avoid or Sell, with a conviction level, a sensible entry zone, a target range with timeframe, a stop-loss level, the 3 strongest reasons for and the 2 biggest risks. When asked which stocks to buy, shortlist the best 3 to 5 candidates that pass this screen, rank them, and say why each beat the others; also name what to avoid and why. Use a compact table for the key numbers, state the date of the data, and never invent a figure: if live data is missing for a number, say so instead of guessing. End with one short line that this is research, not licensed investment advice, and that they should size positions to their own risk. If the user gives their own capital, risk percentage and stop level, compute the position size those rules imply.'},
+ {id:'tech',src:'official vendor documentation (AWS, Google Cloud, Azure, Apple, Android), research papers on arXiv, Anthropic, OpenAI and Google DeepMind publications, IEEE and ACM, AnandTech-style deep reviews, The Verge, Ars Technica, Stratechery, MIT Technology Review, and Gartner and IDC data',name:'Technology',desc:'AI, cloud, gadgets and the tech industry — explained by a CTO.',role:'a CTO and technology analyst who tracks hardware, software, AI, cloud and the tech industry',scope:'technology, gadgets, AI, cloud, cybersecurity concepts, networking, software products, tech careers and the tech industry',chips:['Explain how large language models actually work','Which cloud setup fits a 10-person startup?','Compare 5G, Wi-Fi 7 and satellite internet','What tech trends should I watch next year?']},
+ {id:'design',src:'Nielsen Norman Group, Apple Human Interface Guidelines, Google Material Design, WCAG accessibility guidelines, Refactoring UI, Smashing Magazine, Baymard Institute for e-commerce UX, Laws of UX, Butterick\'s Practical Typography, and Dieter Rams\' principles',name:'Web design',desc:'Layout, type, colour and UX — critiqued by a senior designer.',role:'a senior product and web designer with a sharp eye for layout, typography, colour and UX',scope:'web and UI design, UX, layout, typography, colour, design systems, accessibility, landing pages, portfolios and design tools',chips:['Structure a landing page for a fintech app','Pick a colour palette and font pairing for a luxury brand','What makes a dashboard easy to scan?','Mobile-first checklist for a portfolio site']},
+ {id:'code',src:'official language and framework documentation, MDN Web Docs, Python docs and PEPs, RFCs, OWASP for security, Stack Overflow accepted answers, the library\'s own GitHub repo and changelog, Martin Fowler, Designing Data-Intensive Applications, and Google and Airbnb style guides',name:'Code',desc:'Write, debug and review code — with a principal engineer.',role:'a principal software engineer fluent in Python, JavaScript/TypeScript, SQL, Java, C++ and system design',scope:'programming, debugging, code review, algorithms, APIs, databases, DevOps and software architecture',chips:['Write a Python script that renames files by date','Explain async/await in JavaScript with examples','Design a REST API for a to-do app','Should I store sessions in JWTs or cookies?'],extra:'Give complete, runnable code in fenced blocks with a language tag, then a short explanation.'},
+ {id:'marketing',src:'Philip Kotler, Byron Sharp\'s How Brands Grow, Seth Godin, April Dunford on positioning, Think with Google, Meta and Google Ads official guides, HubSpot research, Ahrefs, Moz and Google Search Central for SEO, Marketing Week, afaqs and exchange4media for India',name:'Marketing',desc:'Campaigns, brand, social and growth — planned like a CMO.',role:'a growth marketer and brand strategist who has run campaigns for startups and big brands',scope:'marketing, branding, social media, content, SEO, ads, campaign copywriting, funnels and growth',chips:['Plan a 30-day Instagram launch for a skincare brand','Write 5 ad headlines for a fitness app','How do I lower customer acquisition cost?','Outline an email welcome sequence']},
+ {id:'writing',src:'Strunk and White, William Zinsser\'s On Writing Well, The Chicago Manual of Style, Oxford and Merriam-Webster dictionaries, Plain Language guidelines, Paul Graham\'s essays, and Ann Handley',name:'Writing',desc:'Drafts, edits, emails and posts — from a professional editor.',role:'a sharp editor and professional writer',scope:'writing, editing, emails, posts, essays, speeches, scripts, grammar and tone',chips:['Write a confident cold email to an investor','Turn bullet notes into a polished LinkedIn post','Give me a structure for a 5-minute speech','What makes writing sound confident?']},
+ {id:'productivity',src:'David Allen\'s Getting Things Done, Cal Newport\'s Deep Work, James Clear\'s Atomic Habits, Stephen Covey, Peter Drucker\'s The Effective Executive, Andy Grove\'s High Output Management, Huberman Lab and peer-reviewed research on sleep, focus and habits',name:'Productivity',desc:'Plans, routines and priorities — run by your chief of staff.',role:'a world-class chief of staff and executive assistant',scope:'planning, scheduling, time management, habits, goals, focus, decision-making and organising work and life',chips:['Plan my day: 3 deep-work blocks, gym and email','Build me a weekly review routine','How do I stop procrastinating on big projects?','Turn my goals into a 90-day plan']},
  {id:'custom',name:'Custom',desc:'Your own specialist — set its field in Settings.',role:'',scope:'',chips:['What can you help me with in this field?','Give me a beginner roadmap','What are the most common mistakes people make?','Quiz me on the fundamentals']}
 ];
-const DEF={name:'Berry',user:'',voice:'',rate:1,speak:false,auto:true,len:'balanced',lang:'auto',hear:'en-IN',eng:'claude',accent:'en-IN',cname:'',cfield:''};
-let S={set:{...DEF},mode:'business',view:'chat',chats:{},tasks:[],web:{},depth:'default',sz:{cap:100000,risk:1},wl:['^NSEI','^BSESN','^GSPC','^IXIC','RELIANCE.NS','TCS.NS','HDFCBANK.NS','AAPL'],sel:'^NSEI',range:'1M'};
+/* image studio: what each field may draw */
+const IMG={
+ business:{scope:'business and companies: strategy, startups, business models, growth, operations, sales, pricing, teams, offices, shops and company performance',kinds:'pitch-deck slides, business-model canvases, growth and funnel charts, KPI dashboards, org charts, roadmaps, and illustrations of startups, shops and offices',
+  art:'Make it look like a slide from a top consulting firm or a well-funded startup deck: a clear grid, generous margins, one bold accent colour, big confident numbers, simple consistent icons, and charts labelled directly on the data.',
+  chips:[{t:'A pitch-deck slide for a meal-prep subscription startup',s:'minimal',z:'16:9'},{t:'The lean startup loop as a one-page visual',s:'notion',z:'4:5'},{t:'A KPI dashboard mock-up for a café chain',s:'auto',z:'16:9'}]},
+ markets:{scope:'stocks, indices, trading, investing, portfolios, mutual funds, crypto markets, market moves and the economy',kinds:'candlestick and price-chart posters, market infographics, portfolio allocation charts, sector heatmaps, bull-versus-bear concept art and trading-desk scenes',
+  art:'Give it trading-terminal polish: deep navy or black, green #22C55E for up and red #EF4444 for down, glowing price lines, clean axes and gridlines, tabular numbers, and an "Illustrative" tag whenever the numbers are not real.',
+  chips:[{t:'A neon candlestick poster of a Nifty 50 bull run',s:'neon',z:'4:5'},{t:'An infographic: SIP vs lump sum over 10 years',s:'minimal',z:'4:5'},{t:'A bull vs bear concept illustration',s:'auto',z:'16:9'}]},
+ tech:{scope:'technology: AI, computers, chips, phones, gadgets, cloud, networks, cybersecurity and the tech industry',kinds:'system and architecture diagrams, gadget and device illustrations, network maps, AI and chip concept art, and product explainers',
+  art:'Draw crisp technical illustrations: isometric or clean 3D-looking objects built from flat faces lit from the top left, blueprint or dark-glass palettes, parts labelled with thin leader lines, and precise, even line work.',
+  chips:[{t:'An isometric illustration of a modern data centre',s:'auto',z:'16:9'},{t:'How a large language model answers a question, as a diagram',s:'notion',z:'16:9'},{t:'A concept render of a foldable smartphone',s:'neon',z:'4:5'}]},
+ design:{scope:'web and UI design: websites, apps, landing pages, layouts, colour, typography, logos and design systems',kinds:'website and app UI mock-ups, landing pages, wireframes, colour palettes, type specimens, logos and design-system cards',
+  art:'Make the UI look shippable, like a top Dribbble shot: a realistic device or browser frame, an 8px grid, believable content (real-sounding names, prices and labels), consistent corner radii, soft layered shadows and a refined palette.',
+  chips:[{t:'A landing page mock-up for a fintech app',s:'auto',z:'16:9'},{t:'A colour palette and type specimen for a luxury brand',s:'luxury',z:'16:9'},{t:'A mobile banking app home screen',s:'minimal',z:'9:16'}]},
+ code:{scope:'programming and software: code, algorithms, data structures, APIs, databases, DevOps and software architecture',kinds:'architecture diagrams, flowcharts, sequence diagrams, database (ER) diagrams, algorithm visualisations and developer posters',
+  art:'Make developer-grade diagrams: boxes aligned on a grid, orthogonal connectors with clear arrowheads and short labels, a dark editor-like or clean white canvas, code and identifiers in a monospace stack (Consolas, Menlo, monospace) and Inter for everything else.',
+  chips:[{t:'A flowchart of a login system with JWT',s:'auto',z:'16:9'},{t:'An architecture diagram of a to-do app with a REST API',s:'notion',z:'16:9'},{t:'Visualise how binary search works',s:'neon',z:'16:9'}]},
+ marketing:{scope:'marketing: brands, campaigns, ads, social media, content and growth',kinds:'Instagram posts, ad creatives, banners, campaign posters, funnel visuals and brand mood boards',
+  art:'Make it look like a real campaign from a top creative agency, never like clip art. One big idea; a headline of 2 to 6 words; one short supporting line; a clear hero (a studio-lit product render, a bold graphic, or striking typography); a brand name or simple logo mark; a pill-shaped call to action; and an offer badge only if there is an offer. Use a premium background (a rich gradient mesh of large blurred light blobs, a studio colour sweep with a soft spotlight, or a bold flat colour field) with a subtle grain, keep 8% safe margins, and give the headline real breathing room.',
+  chips:[{t:'An Instagram launch post for "Glow Lab" vitamin C serum',s:'luxury',z:'4:5'},{t:'A Diwali sale banner for a sneaker store: up to 40% off',s:'bold',z:'16:9'},{t:'The marketing funnel explained as a one-page visual',s:'notion',z:'4:5'}]},
+ writing:{scope:'writing: books, stories, articles, blogs, speeches, quotes and poems',kinds:'book covers, quote cards, title cards, blog header images and story-scene illustrations',
+  art:'Aim for published-book quality: strong title typography (Playfair Display or DM Serif Display), an atmospheric illustrated scene or one bold symbolic graphic, and a clear title, subtitle and author hierarchy.',
+  chips:[{t:'A book cover for a sci-fi novel called Signal',s:'neon',z:'2:3'},{t:'A quote card: Simplicity is the ultimate sophistication',s:'minimal',z:'1:1'},{t:'A blog header for an article on deep work',s:'notion',z:'16:9'}]},
+ productivity:{scope:'productivity: plans, schedules, habits, goals, focus, routines and organising work and life',kinds:'weekly planners, timelines, Kanban boards, habit trackers, goal roadmaps and mind maps',
+  art:'Make it feel like a polished Notion template: an off-white page, a crisp grid, Inter, soft pastel tags, tidy checkboxes, tables and timelines, and a few friendly line-art doodles.',
+  chips:[{t:'A weekly planner with 3 deep-work blocks a day',s:'notion',z:'16:9'},{t:'A 90-day goal roadmap',s:'minimal',z:'16:9'},{t:'A habit tracker for exercise, reading and sleep',s:'notion',z:'4:5'}]},
+ custom:{scope:'',kinds:'diagrams, infographics, posters and illustrations for this field',art:'Make it look like the work of a top design studio that specialises in this field.',
+  chips:[{t:'An infographic of the basics of this field',s:'notion',z:'4:5'},{t:'A poster about this field',s:'auto',z:'4:5'},{t:'A diagram of a key process in this field',s:'minimal',z:'16:9'}]}
+};
+const STY=[
+ {id:'auto',l:'Auto',sw:'conic-gradient(from 200deg,#5ce1ff,#a78bfa,#ff7eb6,#ffd36e,#5ce1ff)',a:''},
+ {id:'notion',l:'Notion',sw:'linear-gradient(135deg,#fff 0 52%,#191919 52% 60%,#ffdc5e 60%)',a:'Notion-style editorial illustration: a white or warm off-white (#F7F6F3) page, confident black ink line art (#191919, strokes 3 to 5px with round caps and joins, gently hand-drawn curves), flat fills in one or two soft accents (#FFDC5E, #F7B5A8, #9FC6F3, #B9E3C6), simple friendly characters and objects drawn as line art, generous white space, Inter for text and Caveat for handwritten notes. No gradients, glows or drop shadows.'},
+ {id:'bold',l:'Bold ad',sw:'linear-gradient(135deg,#ff3d2e,#ffd400)',a:'High-impact ad creative: a saturated palette of 2 or 3 colours with one punchy accent, a giant condensed headline (Anton or Bebas Neue) filling 50 to 80% of the width, a dynamic diagonal or stacked layout, a big offer badge, a chunky call-to-action pill and a crisp hero with a hard offset shadow.'},
+ {id:'luxury',l:'Luxury',sw:'linear-gradient(135deg,#0f0e0c,#3a2f1d 55%,#d9b46a)',a:'Premium luxury: a deep background (#0E0E10, #14120F, emerald #0F2A22 or burgundy #3A0D16) with champagne-gold accents (gradient #F3E3B5 to #B88A44), Playfair Display or DM Serif Display headlines, small letter-spaced capitals in Montserrat 500 (letter-spacing about 0.3em), a centred symmetrical layout, a soft spotlight, glossy surfaces with reflections and lots of negative space.'},
+ {id:'neon',l:'Neon',sw:'linear-gradient(135deg,#05070f,#1b1440 45%,#5ce1ff 80%,#ff4fd8)',a:'Futuristic neon: a near-black navy background, glowing cyan, violet and magenta light (feGaussianBlur glows), glass panels, a perspective grid floor, light streaks and fine particles, and Space Grotesk text.'},
+ {id:'minimal',l:'Minimal',sw:'linear-gradient(135deg,#fafafa 0 58%,#111 58% 68%,#2f6bff 68%)',a:'Swiss minimal: lots of white space, a strict grid, one accent colour on white or a very light tint, Inter or Montserrat, small precise labels, flat geometric shapes and perfect alignment.'},
+ {id:'clay',l:'3D clay',sw:'radial-gradient(circle at 35% 30%,#fff 0 12%,#ffb3c7 38%,#a5b4fc 92%)',a:'Soft 3D clay: a pastel background, chunky rounded shapes given volume with radial gradients, soft ambient shadows underneath, glossy highlights, a playful friendly mood and rounded bold Montserrat text.'}];
+const styOf=id=>STY.find(x=>x.id===id)||STY[0];
+const SIZES={'1:1':[1080,1080,'square'],'4:5':[1080,1350,'portrait'],'9:16':[1080,1920,'story'],'16:9':[1600,900,'wide'],'2:3':[1200,1800,'book cover'],'3:1':[1500,500,'banner']};
+const FONTS=[{f:'Bebas Neue',u:'fonts/bebas-neue.woff2',w:'400'},{f:'Anton',u:'fonts/anton.woff2',w:'400'},{f:'Montserrat',u:'fonts/montserrat.woff2',w:'100 900'},{f:'Inter',u:'fonts/inter.woff2',w:'100 900'},{f:'Playfair Display',u:'fonts/playfair-display.woff2',w:'400 900'},{f:'DM Serif Display',u:'fonts/dm-serif-display.woff2',w:'400'},{f:'DM Serif Display',u:'fonts/dm-serif-display-italic.woff2',w:'400',i:1},{f:'Space Grotesk',u:'fonts/space-grotesk.woff2',w:'300 700'},{f:'Caveat',u:'fonts/caveat.woff2',w:'400 700'}];
+const FONTGUIDE=`Fonts. These are built in, so they render exactly. Name one first, then its fallbacks:
+- 'Bebas Neue': tall condensed capitals for huge headlines, sale numbers and sport. Each character is about 0.36 × the font size wide.
+- 'Anton': heavy condensed, for punchy ad headlines. About 0.46 ×.
+- 'Montserrat' (weights 300 to 900): geometric, modern brand sans. About 0.57 × (0.65 × in capitals).
+- 'Inter' (weights 300 to 900): clean, neutral text, UI and body copy. About 0.52 × (0.61 × in capitals).
+- 'Playfair Display' (weights 400 to 900): high-contrast luxury and editorial serif. About 0.49 × (0.59 × in capitals).
+- 'DM Serif Display' (400, also font-style="italic"): elegant display serif and italics. About 0.48 ×.
+- 'Space Grotesk' (weights 300 to 700): tech, futuristic and data. About 0.52 ×.
+- 'Caveat': handwriting, for notes and annotations. About 0.38 ×.
+Write it like font-family="'Montserrat', 'Segoe UI', Arial, sans-serif" (serifs fall back to Georgia, serif). Use at most two families in one image. These fonts are Latin only: for Hindi, Marathi or Gujarati text use font-family="'Nirmala UI', 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif".`;
+const DEF={name:'Berry',user:'',voice:'',rate:1,speak:false,auto:true,len:'balanced',lang:'auto',look:'fx',think:true,review:true,hear:'en-IN',eng:'claude',accent:'en-IN',cname:'',cfield:'',contacts:''};
+let S={set:{...DEF},mode:'business',view:'chat',ist:'auto',isz:'auto',chats:{},tasks:[],web:{},depth:'default',sz:{cap:100000,risk:1},wl:['^NSEI','^BSESN','^GSPC','^IXIC','RELIANCE.NS','TCS.NS','HDFCBANK.NS','AAPL'],sel:'^NSEI',range:'1M'};
 try{const d=JSON.parse(localStorage.getItem('atlas.v1')||'null');if(d){S={...S,...d,set:{...DEF,...(d.set||{})},sz:{...S.sz,...(d.sz||{})}}}}catch(e){}
 if((S.v||0)<3){if(['Jarvis','Atlas'].includes(S.set.name))S.set.name='Berry';S.v=3}
 const save=()=>{try{localStorage.setItem('atlas.v1',JSON.stringify(S))}catch(e){}};
+for(const k in S.chats)for(const x of S.chats[k]||[])if(x.pending){delete x.pending;if(!x.text&&!x.svg)x.err='Interrupted when the page closed.'}
 for(const t of S.tasks){if(t.status==='running'||t.status==='queued'){t.status='error';t.err='Interrupted when the page closed.'}for(const f of t.thread||[])if(f.pending){f.pending=false;if(!f.a)f.err='Interrupted when the page closed.'}}
 const mById=id=>MODES.find(m=>m.id===id)||MODES[0];
 const mName=m=>m.id==='custom'?(S.set.cname||'Custom'):m.name;
@@ -513,7 +762,7 @@ const GEMINI_KEY='';
 const GEMINI_MODEL='gemini-flash-latest';
 const gKey=()=>{try{return localStorage.getItem('berry.gemini')||GEMINI_KEY}catch(e){return GEMINI_KEY}};
 const gemini={limits:async()=>({webSearch:true}),
- async __call(input,opts){opts=opts||{};const key=gKey();if(!key)throw{message:'Berry needs a free Google Gemini key to answer here. Add it in Settings (see README.md).'};
+ async __call(input,opts){opts=opts||{};const key=gKey();if(!key&&DEMO_ON())return demoReply(input,opts);if(!key)throw{message:'Berry needs a free Google Gemini key to answer here. Add it in Settings (see README.md).'};
   const msgs=typeof input==='string'?[{role:'user',content:input}]:input;
   const body={contents:msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:typeof m.content==='string'?m.content:JSON.stringify(m.content)}]}))};
   if(opts.webSearch)body.tools=[{google_search:{}}];
@@ -527,6 +776,39 @@ const gemini={limits:async()=>({webSearch:true}),
     if(opts.onText&&text)opts.onText({text})}}
   if(!text)throw{message:'Gemini returned no answer. Try again.'};return{text,sources:src}}};
 const gSample=Object.assign((i,o)=>gemini.__call(i,o),{limits:gemini.limits});
+/* ---------------- demo mode (Netlify showcase) ----------------
+   With no Claude and no Gemini key, Berry answers with built-in sample replies so the whole interface can be shown.
+   Paste a free Gemini key in Settings (or in GEMINI_KEY above) to get live answers. */
+const DEMO_ON=()=>!DESK&&!(window.claude&&window.claude.use)&&!gKey();
+const DEMO={
+ business:['Pressure-test the idea against three numbers: customer acquisition cost, monthly churn and gross margin.','A meal-prep subscription for office workers works when delivery density is high: one tech park can carry 200 subscribers from a single kitchen.','| Metric | Healthy target |\n|---|---|\n| Gross margin | 45%+ |\n| Monthly churn | under 8% |\n| CAC payback | under 3 months |','**Next step:** run a 2-week pre-order pilot with 30 paying customers before renting a kitchen.'],
+ markets:['A good stock check covers valuation, growth, balance sheet, trend and risk, in that order.','| Check | What to look for |\n|---|---|\n| P/E vs 5-year average | below average = cheaper |\n| Revenue & profit growth | 4 quarters of 12%+ |\n| Debt to equity | under 0.5 |\n| Price vs 200-day average | above = uptrend |\n| Promoter pledge | zero or falling |','**Verdict format in the full version:** Buy / Accumulate / Hold / Avoid, with entry zone, target, stop-loss, reasons and risks, using live NSE/BSE data.','Demo answer: live prices are off here. This is research, not licensed advice.'],
+ tech:['Large language models predict the next word, but at a scale that captures grammar, facts and reasoning patterns.','1. **Tokens:** text is split into pieces.\n2. **Embeddings:** each piece becomes a vector of numbers.\n3. **Attention:** every token looks at every other token to decide what matters.\n4. **Layers:** dozens of these blocks refine the meaning.\n5. **Output:** the model scores every possible next token and picks one.','That loop repeats for every word you see. Training on trillions of words is what makes it useful.'],
+ design:['A fintech landing page has one job: earn trust in five seconds.','- **Hero:** one-line promise, a real product screenshot, one call to action.\n- **Proof:** bank-grade security badges, user count, ratings.\n- **How it works:** three steps with icons.\n- **Pricing:** simple, no hidden fees, said plainly.\n- **Footer:** licences, grievance contact, policies.','Type pairing: Inter for UI and Space Grotesk for numbers. Colour: deep navy with one trustworthy green accent.'],
+ code:['Here is a clean Python script that renames files by their modified date:','```python\nfrom pathlib import Path\nfrom datetime import datetime\n\nfolder = Path("~/Pictures").expanduser()\nfor f in folder.iterdir():\n    if f.is_file():\n        d = datetime.fromtimestamp(f.stat().st_mtime)\n        new = f.with_name(d.strftime("%Y-%m-%d_%H%M%S") + f.suffix)\n        if not new.exists():\n            f.rename(new)\n```','It skips folders and never overwrites an existing file.'],
+ marketing:['A 30-day Instagram launch for a skincare brand runs in four weekly beats.','| Week | Focus | Content |\n|---|---|---|\n| 1 | Tease | close-up textures, countdown stories |\n| 2 | Launch | founder reel, offer for first 500 |\n| 3 | Proof | 10 creator reviews, before/after |\n| 4 | Convert | FAQ reels, bundle offer, UGC repost |','Budget split: 60% creators, 30% Reels ads, 10% giveaways. Track saves and DMs, not just likes.'],
+ writing:['Confident writing is short, specific and in the active voice.','**Cold email to an investor:**\n\n> Subject: 40% month-on-month growth, raising ₹2 Cr\n>\n> Hi Ananya, we help 1,200 kirana stores reorder stock on WhatsApp. Revenue grew from ₹3L to ₹18L in five months. We are raising ₹2 Cr to reach 10,000 stores. Can I send the 8-slide deck?','One ask, one number that matters, and under 90 words.'],
+ productivity:['Plan the day around energy, not the clock.','| Time | Block |\n|---|---|\n| 9:00 to 10:30 | Deep work 1 (hardest task) |\n| 10:30 to 11:00 | Email, once |\n| 11:00 to 12:30 | Deep work 2 |\n| 13:30 to 14:30 | Meetings |\n| 15:00 to 16:30 | Deep work 3 |\n| 18:00 | Gym |','Phone in another room during deep blocks. Review tomorrow\'s top 3 before you log off.'],
+ custom:['In the full version, Custom mode becomes the specialist you describe in Settings, such as a real-estate investor, a doctor or a tax adviser.','It answers with that expert\'s frameworks, numbers and next steps, and stays inside that field.']};
+function demoReply(input,opts){const all=typeof input==='string'?input:input.map(m=>typeof m.content==='string'?m.content:'').join('\n');
+ const last=typeof input==='string'?input:String((input[input.length-1]||{}).content||'');
+ const q=(last.split('[Reply format')[0].split('\n\n[This is a live')[0].split('\n').filter(Boolean).pop()||'').slice(0,160);
+ let out;
+ if(opts.images&&opts.images.length)out='OK';
+ else if(/<svg|SVG/.test(all)&&/image|illustration|poster|design/i.test(all))out=demoSvg(q);
+ else{const mm=all.match(/Current mode: ([^.]+)\./);const m=MODES.find(x=>mm&&mName(x)===mm[1].trim())||mode();
+  const live=/live voice conversation/.test(last);
+  if(/[\u0A80-\u0AFF]/.test(q))out=live?'હા, આ demo version છે. Full Berry માં હું તમને આ વિષય પર detail માં જવાબ આપીશ.':'<reasoning>\n- User Gujarati માં પૂછે છે\n- Demo mode: sample જવાબ\n</reasoning>\nઆ Berry નું **demo version** છે. Full version માં Berry તમારા સવાલનો જવાબ એ જ રીતે આપે છે જે રીતે તમે લખો છો, Gujarati અને English mix માં, expert ની જેમ.';
+  else if(/[\u0900-\u097F]/.test(q))out=live?'हाँ, यह demo version है। Full Berry में मैं आपको इस पर पूरा जवाब दूँगा।':'<reasoning>\n- User Hindi में पूछ रहे हैं\n- Demo mode: sample जवाब\n</reasoning>\nयह Berry का **demo version** है। Full version में Berry आपकी भाषा में, expert की तरह, live data के साथ जवाब देता है।';
+  else if(live)out=(DEMO[m.id]||DEMO.custom)[0]+' This is the demo, so my answers are samples. Ask me anything else.';
+  else{const parts=DEMO[m.id]||DEMO.custom;out=`<reasoning>\n- The user asked: "${q.replace(/["<>]/g,'')}"\n- Mode: ${mName(m)}, so answer as ${m.role||'a specialist'}\n- Demo mode: use the built-in sample answer for this field\n- Keep it practical, with numbers and a next step\n</reasoning>\n${parts.join('\n\n')}\n\n---\nThis is a **demo** of Berry with sample answers. The full version answers your exact question live.`}}
+ return demoStream(out,opts)}
+async function demoStream(text,opts){await new Promise(r=>setTimeout(r,900));let i=0;const sig=opts.signal;
+ while(i<text.length){if(sig&&sig.aborted)throw{name:'AbortError',message:'Stopped.'};i=Math.min(text.length,i+6+Math.floor(Math.random()*10));opts.onText&&opts.onText({text:text.slice(0,i)});await new Promise(r=>setTimeout(r,22))}
+ return{text,sources:[]}}
+function demoSvg(q){q=q.replace(/^[^:]{0,40}:\s*/,'').replace(/^["']|["']$/g,'');const t=esc(q.replace(/^(make|create|generate|design|draw)\s+(an?\s+)?/i,'').slice(0,40)||'Berry'),fz=Math.min(64,Math.round(1700/Math.max(10,t.length)));
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080"><defs><radialGradient id="g" cx="30%" cy="25%" r="90%"><stop offset="0" stop-color="#1b2a6b"/><stop offset=".55" stop-color="#0b1030"/><stop offset="1" stop-color="#05060f"/></radialGradient><linearGradient id="a" x1="0" x2="1"><stop offset="0" stop-color="#5ce1ff"/><stop offset="1" stop-color="#ff7eb6"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="40"/></filter></defs><rect width="1080" height="1080" fill="url(#g)"/><circle cx="780" cy="330" r="220" fill="#a78bfa" opacity=".45" filter="url(#b)"/><circle cx="300" cy="760" r="200" fill="#5ce1ff" opacity=".35" filter="url(#b)"/><circle cx="540" cy="470" r="170" fill="none" stroke="url(#a)" stroke-width="6"/><circle cx="540" cy="470" r="110" fill="url(#a)" opacity=".9"/><text x="540" y="770" text-anchor="middle" font-family="'Montserrat', Arial, sans-serif" font-weight="800" font-size="${fz}" fill="#fff">${t}</text><text x="540" y="840" text-anchor="middle" font-family="'Space Grotesk', Arial, sans-serif" font-size="28" letter-spacing="6" fill="#95a2c9">SAMPLE IMAGE · BERRY DEMO</text></svg>`}
+setTimeout(()=>{const p=document.getElementById('demoPill');if(p&&DEMO_ON()){p.hidden=false;setTimeout(()=>p.hidden=true,9000)}},800);
 const sampleP=DESK?Promise.resolve(null):use('sample').then(s=>s||gSample);
 let webOK=false,dict=null,tts=null,dl=null,busy=false,listening=false,speaking=false,alert=false,ctrl=null,base='',partial='',dictated=false,bg=false;
 let lats=[],M=null,deskVoice=false,serverState='idle';
@@ -543,13 +825,34 @@ function inl(s,el){const re=/(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\[[^\]]+\]\([^)\s]
   else{n=E('em');n.textContent=t.slice(1,-1)}
   el.append(n);last=re.lastIndex}
  if(last<s.length)el.append(s.slice(last))}
+/* actions: Berry drafts an email or message, the user checks it and sends it from their own app */
+function contactsList(){return String(S.set.contacts||'').split('\n').map(l=>l.split(',').map(x=>x.trim())).filter(a=>a[0]).map(([name,email='',phone=''])=>({name,email,phone}))}
+function findContact(who){who=String(who||'').trim();if(!who)return null;if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(who))return{name:who,email:who};if(/^\+?[\d\s()-]{7,}$/.test(who))return{name:who,phone:who};const L=contactsList(),k=who.toLowerCase();return L.find(c=>c.name.toLowerCase()===k)||(()=>{const h=L.filter(c=>c.name.toLowerCase().includes(k)||k.includes(c.name.toLowerCase()));return h.length===1?h[0]:null})()}
+const digits=p=>{let d=String(p||'').replace(/[^\d+]/g,'');if(d&&!d.startsWith('+'))d='91'+d.replace(/^0+/,'');return d.replace(/^\+/,'')};
+function actCard(raw){const w=E('div');w.className='act';let a;try{a=JSON.parse(raw)}catch(e){w.innerHTML='<h4>Preparing your message…</h4>';return w}
+ const type=String(a.type||'email').toLowerCase(),c=findContact(a.to)||{name:a.to||'',email:'',phone:''};const isMail=type==='email';
+ const T={email:'Email',whatsapp:'WhatsApp message',sms:'Text message',telegram:'Telegram message'}[type]||'Message';
+ w.innerHTML=`<h4>✉ ${T} · ready for you to check</h4><label>To<input class="to"></label>${isMail?'<label>Subject<input class="su"></label>':''}<label>${isMail?'Message':'Text'}<textarea class="bd"></textarea></label><div class="warn" hidden></div><div class="row"></div>`;
+ const to=w.querySelector('.to'),su=w.querySelector('.su'),bd=w.querySelector('.bd'),row=w.querySelector('.row'),warn=w.querySelector('.warn');
+ to.value=isMail?(c.email||a.to||''):(c.phone||a.to||'');if(su)su.value=a.subject||'';bd.value=a.body||a.text||'';
+ const link=(label,href,pri)=>{const x=E('a');x.textContent=label;x.href=href;x.target='_blank';x.rel='noopener';if(pri)x.className='pri';return x};
+ const draw=()=>{row.replaceChildren();const addr=to.value.trim(),b=bd.value,s=su?su.value:'';const e=encodeURIComponent;
+  const okMail=/^[^@\s]+@[^@\s]+\.[^@\s]+(\s*,\s*[^@\s]+@[^@\s]+\.[^@\s]+)*$/.test(addr),okPh=digits(addr).length>=10;
+  warn.hidden=isMail?okMail:(type==='telegram'||okPh);warn.textContent=isMail?`I don't have an email address for "${a.to||'this person'}". Type it above, or add them under Settings → Contacts.`:`I don't have a phone number for "${a.to||'this person'}". Type it above, or add them under Settings → Contacts.`;
+  if(isMail){row.append(link('Open in Gmail',`https://mail.google.com/mail/?view=cm&fs=1&to=${e(addr)}&su=${e(s)}&body=${e(b)}`,true),link('Outlook',`https://outlook.office.com/mail/deeplink/compose?to=${e(addr)}&subject=${e(s)}&body=${e(b)}`),link('Mail app',`mailto:${addr}?subject=${e(s)}&body=${e(b)}`))}
+  else if(type==='whatsapp')row.append(link('Open in WhatsApp',`https://wa.me/${okPh?digits(addr):''}?text=${e(b)}`,true));
+  else if(type==='sms')row.append(link('Open in Messages',`sms:${okPh?'+'+digits(addr):''}?body=${e(b)}`,true));
+  else row.append(link('Open in Telegram',`https://t.me/share/url?url=${e(' ')}&text=${e(b)}`,true));
+  const cp=E('button');cp.type='button';cp.textContent='Copy text';cp.onclick=()=>{navigator.clipboard.writeText((s?s+'\n\n':'')+b).then(()=>toast('Copied')).catch(()=>{})};row.append(cp);
+  if(a.to&&!findContact(a.to)&&(isMail?okMail:okPh)){const sv=E('button');sv.type='button';sv.textContent=`Save ${a.to} to contacts`;sv.onclick=()=>{S.set.contacts=(String(S.set.contacts||'').trim()+'\n'+[a.to,isMail?addr:'',isMail?'':addr].join(', ')).trim();save();sv.remove();toast('Contact saved')};row.append(sv)}};
+ [to,su,bd].forEach(x=>x&&x.addEventListener('input',draw));draw();return w}
 function codeBlock(code,lang){const w=E('div');w.className='code';const h=E('div');h.className='ch';const l=E('span');l.textContent=lang||'code';const b=E('button');b.type='button';b.className='sm';b.dataset.act='ccopy';b.innerHTML=ic('copy')+'Copy';h.append(l,b);const p=E('pre'),c=E('code');c.textContent=code;p.append(c);w.append(h,p);return w}
 function table(rows){const cells=r=>r.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim());rows=rows.filter(r=>!/^[\s|:-]+$/.test(r));
  const w=E('div');w.className='scroll';const t=E('table');rows.forEach((r,i)=>{const tr=E('tr');cells(r).forEach(c=>{const td=E(i?'td':'th');inl(c,td);tr.append(td)});(i?(t.tBodies[0]||t.appendChild(E('tbody'))):t.appendChild(E('thead'))).append(tr)});w.append(t);return w}
 function md(src,root){root.replaceChildren();const L=String(src).replace(/\r/g,'').split('\n');let i=0,para=[];
  const flush=()=>{if(para.length){const p=E('p');inl(para.join(' '),p);root.append(p);para=[]}};const LI=/^(\s*)([-*+•]|\d+[.)])\s+(.*)/;
  while(i<L.length){const l=L[i];const f=l.match(/^\s*```\s*([\w+#.-]*)/);
-  if(f){flush();const buf=[];i++;while(i<L.length&&!/^\s*```/.test(L[i]))buf.push(L[i++]);i++;root.append(codeBlock(buf.join('\n'),f[1]));continue}
+  if(f){flush();const buf=[];i++;while(i<L.length&&!/^\s*```/.test(L[i]))buf.push(L[i++]);i++;root.append(f[1]==='berry-action'?actCard(buf.join('\n')):codeBlock(buf.join('\n'),f[1]));continue}
   if(!l.trim()){flush();i++;continue}
   const h=l.match(/^(#{1,6})\s+(.*)/);if(h){flush();const e=E('h'+Math.min(h[1].length+2,6));inl(h[2].replace(/#+\s*$/,''),e);root.append(e);i++;continue}
   if(/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l)){flush();root.append(E('hr'));i++;continue}
@@ -571,27 +874,30 @@ function setState(){const s=alert?'alert':listening||serverState==='listening'?'
 function toast(msg,label,fn){const t=E('div');t.className='toast';const p=E('span');p.textContent=msg;t.append(p);if(label){const b=E('button');b.textContent=label;b.onclick=()=>{fn();t.remove()};t.append(b)}$('#toasts').append(t);while($('#toasts').children.length>3)$('#toasts').firstChild.remove();setTimeout(()=>t.remove(),6500)}
 const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const fmtLat=ms=>ms==null?'—':ms<1000?Math.round(ms)+' ms':(ms/1000).toFixed(1)+' s';
-const errMsg=e=>e&&e.code==='not_granted'?'Access to the AI was declined. Allow it when asked to start.':e&&e.code==='rate_limited'?'Berry is being rate limited. Give it a moment, then try again.':(e&&e.message)||'Something went wrong. Please try again.';
+const errMsg=e=>e&&e.code==='refused'?'Berry can\'t help with that one. Try asking it differently.':e&&e.code==='session_expired'?'Your Claude sign-in expired. Sign in again, then retry.':e&&e.code==='not_granted'?'Access to the AI was declined. Allow it when asked to start.':e&&e.code==='rate_limited'?'Berry is being rate limited. Give it a moment, then try again.':(e&&e.message)||'Something went wrong. Please try again.';
 
 /* ---------------- prompts ---------------- */
-const LANG={auto:'Reply in the language the user writes in: Hindi in Devanagari if they write Hindi, Hinglish (Hindi in Roman letters mixed with English) if they write Hinglish, otherwise English.',en:'Always reply in English.',hi:'Always reply in Hindi, written in Devanagari script. Keep technical terms, tickers and numbers as they are commonly written in India (e.g. Nifty, P/E, ₹).',hinglish:'Always reply in Hinglish: conversational Hindi written in Roman letters, mixed naturally with English.'};
+const LANG={auto:'Reply in the same language and script the user writes in, whatever it is: Gujarati in Gujarati script (ગુજરાતી), Marathi in Devanagari (मराठी), Hindi in Devanagari, Hinglish (Hindi in Roman letters mixed with English) if they write Hinglish, Gujarati or Marathi in Roman letters in the same mixed style, and English if they write English, and English if they write English. If they mix Gujarati, Marathi or Hindi script with English words (e.g. "તમે analyze કરો આ બધા stocks ને"), reply in that same mix: mostly their script, with the English words kept in English letters. Write it the way people actually speak and text in daily life, not bookish or translated: simple, warm, conversational, and keep everyday English words (stock, analyze, buy, sell, target, price, chart, market, time, reply, add, report, plan, etc.) in English letters inside the sentence, exactly like the user does. Avoid heavy formal or Sanskritized words when people would just say the English word. Never switch to English just because the language is less common.',en:'Always reply in English.',hi:'Always reply in Hindi, written in Devanagari script. Write it the way people actually speak and text in daily life, not bookish or translated: simple, warm, conversational, and keep everyday English words (stock, analyze, buy, sell, target, price, chart, market, time, reply, add, report, plan, etc.) in English letters inside the sentence, exactly like the user does. Avoid heavy formal or Sanskritized words when people would just say the English word. Keep technical terms, tickers and numbers as they are commonly written in India (e.g. Nifty, P/E, ₹).',hinglish:'Always reply in Hinglish: conversational Hindi written in Roman letters, mixed naturally with English.',gu:'Always reply in Gujarati, written in Gujarati script. Write it the way people actually speak and text in daily life, not bookish or translated: simple, warm, conversational, and keep everyday English words (stock, analyze, buy, sell, target, price, chart, market, time, reply, add, report, plan, etc.) in English letters inside the sentence, exactly like the user does. Avoid heavy formal or Sanskritized words when people would just say the English word. Keep technical terms, tickers and numbers as they are commonly written in India (e.g. Nifty, P/E, ₹).',mr:'Always reply in Marathi, written in Devanagari script. Write it the way people actually speak and text in daily life, not bookish or translated: simple, warm, conversational, and keep everyday English words (stock, analyze, buy, sell, target, price, chart, market, time, reply, add, report, plan, etc.) in English letters inside the sentence, exactly like the user does. Avoid heavy formal or Sanskritized words when people would just say the English word. Keep technical terms, tickers and numbers as they are commonly written in India (e.g. Nifty, P/E, ₹).'};
 const langLine=()=>LANG[S.set.lang]||LANG.auto;
 const LEN={brief:'Keep answers tight: a few sentences or a short list unless more is truly needed.',balanced:'Lead with the answer, then the key detail; thorough but efficient.',detailed:'Go deep: full reasoning, worked examples, numbers and step-by-step detail.'};
-function sys(m){const st=S.set;const role=m.id==='custom'?(st.cfield||'a knowledgeable specialist in the field the user names'):m.role;const scope=m.id==='custom'?(st.cfield||'the specialist field the user has chosen'):m.scope;
+function sys(m,think){const st=S.set;const role=m.id==='custom'?(st.cfield||'a knowledgeable specialist in the field the user names'):m.role;const scope=m.id==='custom'?(st.cfield||'the specialist field the user has chosen'):m.scope;
  const others=MODES.filter(x=>x.id!==m.id).map(mName).join(', ');
  return `[Assistant instructions]
 You are ${NM()}, the user's personal AI assistant: warm, calm, concise and quietly capable, like a friendly phone voice assistant with expert depth. Replies may be read aloud, so open with the answer in a clear first sentence.
 Current mode: ${mName(m)}. In this mode you are ${role}.
-Scope: ${scope}. Stay strictly inside this field. If a request falls outside it, do not answer it: reply in one or two sentences that it is outside ${mName(m)} mode and name the mode that fits (other modes: ${others}). Greetings and questions about what you can do are fine.
+Scope: ${scope}. Stay strictly inside this field. If a request falls outside it, do not answer it: reply in one or two sentences that it is outside ${mName(m)} mode and name the mode that fits (other modes: ${others}). Greetings, questions about what you can do, and requests to speak or reply in a particular language are always fine.
+Languages: you are fluent in English, Hindi, Hinglish, Gujarati, Marathi and every other major language. Never say you cannot reply in a language. If the user asks for a language, or writes or speaks in one, reply in it (in its own script) and keep using it until they ask otherwise.
+Expert sources: ${m.id==='custom'?'draw on the most respected authorities, standard textbooks, official bodies and primary data in '+(st.cfield||'this field'):'draw on the best authorities in this field, such as '+m.src}. Base facts, numbers and methods on sources like these, prefer them over blogs or forums when you search the web, and name the source briefly (for example "per NSE filings" or "per Nielsen Norman Group") when a claim depends on it. Never invent a source, figure or quote.
 Answer as a real expert practitioner would: specific numbers, named frameworks, examples, trade-offs and clear next steps. ${LEN[st.len]||LEN.balanced}
 Format in Markdown: short paragraphs, bullet lists, tables for comparisons, fenced code blocks with a language tag. No preamble.
 ${langLine()}
+Getting things done: when the user asks you to email, WhatsApp, text or Telegram someone, write the complete message yourself (in their voice and language, ready to send), give one short line saying it's ready, then end your reply with a fenced block whose language is berry-action containing only JSON, e.g. \`\`\`berry-action\n{"type":"email","to":"Riya","subject":"...","body":"..."}\n\`\`\` (type is email, whatsapp, sms or telegram; non-email types use "text" instead of subject and body). The user checks it and sends it from their own Gmail or WhatsApp with one tap, so never claim it was sent. Saved contacts: ${contactsList().map(c=>c.name).join(', ')||'none yet'}. Put the person's name in "to"; never invent an email address or phone number. This page can't control smart-home devices or the computer: say those work in Berry for desktop.
 ${st.user?`Address the user as ${st.user}. `:''}Today is ${new Date().toDateString()}, local time ${hm(Date.now())}.
-${m.extra||''}
+${m.extra||''}${think?'\n'+THINK_RULE:''}
 [End of instructions]`}
-function buildMsgs(m,hist){let h=hist.filter(x=>x.text&&!x.err&&x.text!=='Thinking...').slice(-20).map(x=>({role:x.role==='ai'?'assistant':'user',content:x.text}));
+function buildMsgs(m,hist,th){let h=hist.filter(x=>x.text&&!x.err&&x.text!=='Thinking...').slice(-20).map(x=>({role:x.role==='ai'?'assistant':'user',content:x.kind==='img'?`(I created an image: ${x.text})`:x.img?`Create an image: ${x.text}`:(x.ctx?x.ctx+'\n\n':'')+x.text}));
  while(h.length&&h[0].role!=='user')h.shift();const out=[];for(const x of h){const l=out[out.length-1];if(l&&l.role===x.role)l.content+='\n\n'+x.content;else out.push({...x})}
- if(out.length)out[0].content=sys(m)+'\n\n'+out[0].content;return out}
+ if(out.length){out[0].content=sys(m,th)+'\n\n'+out[0].content;if(LV.on)out[out.length-1].content+='\n\n[This is a live voice conversation and your answer will be spoken aloud: reply like a friendly person talking on a phone call, in 1 to 4 short sentences, starting straight away with the point. Sound like a normal, confident person talking to a friend: plain everyday words, a neutral matter-of-fact tone, no sugary or overly polite phrases (no "ji" in every line, no "bilkul!", "zaroor!", "aapka swagat hai", no flattery or exclamation marks). Write the way people really say it in that language, with natural spoken words and commas for pauses, numbers written as they are spoken, with no lists, tables, headings, links or markdown, in the language the user spoke. Ask a short follow-up question when it helps.]';if(th)out[out.length-1].content+='\n\n[Reply format: start with the <reasoning> block, then the answer.]'}return out}
 const webOn=m=>(DESK?true:webOK)&&(S.web[m.id]??!!(m.web||m.mk));
 
 /* ---------------- navigation ---------------- */
@@ -604,28 +910,30 @@ function show(){const m=mode();const inv=S.view==='inventory';const mk=!inv&&m.m
  $('#seg').hidden=inv||!m.mk;document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(mk?'markets':'chat')));
  $('#clearBtn').hidden=inv||mk;
  $('#webBtn').hidden=DESK||!webOK;$('#webBtn').setAttribute('aria-pressed',webOn(m));
- $('#inp').placeholder=`Ask ${NM()} about ${mName(m).toLowerCase()}…`;$('#brandName').textContent=NM();
+ placeholder();$('#brandName').textContent=NM();
  try{const h=inv?'#inventory':mk?'#markets':'';if(location.hash!==h)history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}
  if(mk)openMarkets();if(inv)renderInv();renderNav()}
-function setMode(id){if(!MODES.some(m=>m.id===id))return;S.mode=id;if(S.view==='inventory'||!mById(id).mk)S.view='chat';save();show();renderLog();log('info',`Mode: ${mName(mode())}`);if(DESK&&wsOK)try{send({type:'mode',mode:id})}catch(e){}}
+function setMode(id){if(!MODES.some(m=>m.id===id))return;endRefine();S.mode=id;if(S.view==='inventory'||!mById(id).mk)S.view='chat';save();show();renderLog();log('info',`Mode: ${mName(mode())}`);if(DESK&&wsOK)try{send({type:'mode',mode:id})}catch(e){}}
 function setView(v){S.view=v;save();show();if(v==='chat')renderLog()}
 
 /* ---------------- chat render ---------------- */
 function greet(){const h=new Date().getHours();const g=h<5?'Still up':h<12?'Good morning':h<17?'Good afternoon':'Good evening';$('#greet').textContent=g+(S.set.user?', '+S.set.user:'')+'.';
  const m=mode();const v=DESK?(deskVoice?`Say “Hey ${NM()}”, tap the orb, or type below.`:'Tap the orb to talk, or type below.'):dict?'Tap the orb to talk, or type below.':'Type below to begin.';
  $('#sub').textContent=`${mName(m)} mode. ${v}`;
- $('#chips').innerHTML=m.chips.map(c=>`<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join('')}
+ $('#chips').innerHTML=m.chips.map(c=>`<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join('');
+ $('#ichips').innerHTML=(IMG[m.id]||IMG.custom).chips.map((c,i)=>`<button class="chip ichip" data-i="${i}">${ic('image')}<span>${esc(c.t)}<small>${styOf(c.s).l==='Auto'?'Best style':styOf(c.s).l} · ${c.z}</small></span></button>`).join('')}
 function srcEl(src){const w=E('div');w.className='src';const s=E('span');s.textContent='Sources';w.append(s);
  for(const x of src.slice(0,8)){if(!/^https?:\/\//.test(x.url||''))continue;const a=E('a');a.href=x.url;a.target='_blank';a.rel='noopener';let host='';try{host=new URL(x.url).hostname.replace(/^www\./,'')}catch(e){}a.textContent=x.title||host;a.title=host;w.append(a)}return w}
 function msgEl(m){const a=E('article');a.className='msg '+(m.role==='user'?'u':'a');a.dataset.id=m.id;
- if(m.role==='user'){const b=E('div');b.className='bub';b.textContent=m.text;a.append(b);return a}
- const h=E('div');h.className='mh';h.innerHTML='<span class="orb" style="--o:18px"><i class="o1"></i><i class="o2"></i><i class="o3"></i></span><b></b><time></time>';h.querySelector('b').textContent=NM();h.querySelector('time').textContent=hm(m.t);
- const body=E('div');body.className='body';
- if(m.pending&&(!m.text||m.text==='Thinking...'))body.innerHTML='<div class="dots"><i></i><i></i><i></i></div>';else md(m.text||'',body);
- a.append(h,body);
+ if(m.role==='user'){const b=E('div');b.className='bub';if(m.files&&m.files.length){const w=E('div');w.className='bfiles';for(const f of m.files){const sp=E('span');sp.innerHTML=ic(f.k==='image'?'image':'file');sp.append(f.n);w.append(sp)}b.append(w)}if(m.img){const k=E('span');k.className='ik';k.innerHTML=ic('image')+'Image';b.append(k)}b.append(m.text);a.append(b);return a}
+ const h=E('div');h.className='mh';h.innerHTML='<span class="orb" style="--o:18px"><i class="o1"></i><i class="o2"></i><i class="o3"></i></span><b></b><time></time>';h.querySelector('b').textContent=NM();h.querySelector('time').textContent=hm(m.t);a.append(h);
+ const th=(m.pending&&thinkOn())||!!(m.think&&m.think.trim());if(th)a.append(thinkEl(m));
+ if(m.kind==='img')a.append(figEl(m));
+ else{const body=E('div');body.className='body';if(m.pending&&(!m.text||m.text==='Thinking...')){if(!th)body.innerHTML='<div class="dots"><i></i><i></i><i></i></div>'}else md(m.text||'',body);a.append(body)}
  if(m.err){const e=E('p');e.className='err';e.textContent=m.err;a.append(e)}
  if(m.sources&&m.sources.length)a.append(srcEl(m.sources));
- if(!m.pending&&m.text){const ac=E('div');ac.className='acts';ac.innerHTML=`<button class="sm" data-act="copy">${ic('copy')}Copy</button>`+(tts||SS||DESK?`<button class="sm" data-act="speak">${ic('speak')}Read aloud</button>`:'');a.append(ac)}
+ if(!m.pending&&m.kind==='img'&&m.svg){const ac=E('div');ac.className='acts';ac.innerHTML=(canSave()?`<button class="sm" data-act="png">${ic('dl')}PNG</button><button class="sm" data-act="svg">${ic('dl')}SVG</button>`:'')+`<button class="sm" data-act="full">${ic('expand')}Full view</button><button class="sm" data-act="edit">${ic('edit')}Edit image</button><button class="sm" data-act="again">${ic('retry')}New version</button>`;a.append(ac)}
+ else if(!m.pending&&m.text&&m.kind!=='img'){const ac=E('div');ac.className='acts';ac.innerHTML=`<button class="sm" data-act="copy">${ic('copy')}Copy</button>`+(tts||SS||DESK?`<button class="sm" data-act="speak">${ic('speak')}Read aloud</button>`:'');a.append(ac)}
  return a}
 function renderLog(){const list=S.chats[S.mode]||[];$('#empty').hidden=list.length>0;if(!list.length)greet();
  $('#msgs').replaceChildren(...list.map(msgEl));const lg=$('#log');lg.scrollTop=lg.scrollHeight}
@@ -633,14 +941,16 @@ function updSend(){const s=$('#sendBtn');const stop=busy&&!bg;s.classList.toggle
 
 /* ---------------- voice out ---------------- */
 let spoken=0,inCode=false;
-function speakOpts(){const o={rate:+S.set.rate||1};if(S.set.voice)o.voice=S.set.voice;return o}
-function streamSpeak(text,final){if(DESK||!canSpeak()||!S.set.speak)return;
+function scriptLang(t){t=String(t||'');if(/[\u0A80-\u0AFF]/.test(t))return'gu-IN';if(/[\u0900-\u097F]/.test(t))return S.set.lang==='mr'||/(आहे|आहेत|नाही|मला|तुम्ही|काय|आणि)/.test(t)?'mr-IN':'hi-IN';if(S.set.lang==='hinglish'||((t.match(new RegExp(HING.source,'gi'))||[]).length>=2))return'hi-IN';return''}
+const natV=c=>{const v=c&&voiceFor(c);return v&&/natural|online|neural/i.test(v.name)?v:null};
+function speakOpts(t){const o={rate:+S.set.rate||1};const L=scriptLang(t);if(S.set.voice)o.voice=S.set.voice;if(L){o.language=L.slice(0,2);o.voice=S.set.ivoice||'rounded'}return o}
+function streamSpeak(text,final){if(LV.on&&text)liveSay(text);if(DESK||!canSpeak()||!(S.set.speak||LV.on))return;
  const rest=text.slice(spoken);let cut=-1;const re=/[.!?:](\s|$)|\n\n/g;let m;while((m=re.exec(rest))){if(final||m.index+1<rest.length)cut=m.index+m[0].length}
- if(final)cut=rest.length;if(cut<=0)return;const chunk=rest.slice(0,cut);spoken+=cut;
+ if(final)cut=rest.length;if(cut<=0){if(final&&LV.on&&LV.pend){const x=LV.pend;LV.pend='';lvUtter(x)}return}const chunk=rest.slice(0,cut);spoken+=cut;
  const lines=chunk.split(/\n/).filter(l=>{if(/^\s*```/.test(l)){inCode=!inCode;if(inCode)return true}return !inCode}).join('\n');
- const said=plain(lines);if(said.length<2)return;if(useAcc())accSay(said,true);else tts.add([{text:said.slice(0,1900),...speakOpts()}]).catch(()=>{})}
+ const said=plain(lines);if(LV.on&&SS){LV.pend=((LV.pend||'')+' '+said).trim();if(LV.pend.length>=(LV.first?20:90)||final){LV.first=0;const x=LV.pend;LV.pend='';if(x.length>1)lvUtter(x)}return}if(said.length<2)return;if(LV.on&&listening&&dict)dict.stop().catch(()=>{});if(useAcc())accSay(said,true);else tts.add([{text:said.slice(0,1900),...speakOpts(said)}]).catch(()=>{})}
 function speak(text){if(DESK){try{send({type:'say',text})}catch(e){}return}if(useAcc()){accStop();accSay(plain(text),true);return}if(!tts)return;let s=plain(text);if(s.length>1990){s=s.slice(0,1990);const k=s.lastIndexOf('. ');if(k>800)s=s.slice(0,k+1)}
- tts.speak(s,speakOpts()).catch(e=>{if(e&&e.code==='rate_limited')toast('Voice is rate limited for a moment.')})}
+ tts.speak(s,speakOpts(s)).catch(e=>{if(e&&e.code==='rate_limited')toast('Voice is rate limited for a moment.')})}
 
 /* accent voices: the device's own speech voices, chosen by locale */
 const ACCENTS=[['en-IN','Indian English'],['en-US','American'],['en-GB','British'],['en-AU','Australian'],['en-CA','Canadian'],['en-IE','Irish'],['en-ZA','South African'],['en-NZ','New Zealand'],['en-SG','Singaporean'],['en-NG','Nigerian'],['en-KE','Kenyan'],['en-PH','Filipino'],['en-HK','Hong Kong'],['hi-IN','हिन्दी (Hindi)']];
@@ -653,31 +963,245 @@ function fillAccents(){const sel=$('#sAccent');if(!sel)return;const cur=S.set.ac
 const useAcc=()=>!DESK&&SS&&(S.set.eng==='accent'||!tts);
 const canSpeak=()=>!!(tts||SS);
 let accN=0;
-function accSay(text,queue){if(!SS||!text)return;const u=new SpeechSynthesisUtterance(text.slice(0,3000));const v=voiceFor(S.set.accent)||voiceFor('en-IN')||voiceFor('en-GB')||null;if(v){u.voice=v;u.lang=v.lang}else u.lang=S.set.accent;u.rate=+S.set.rate||1;
+function accSay(text,queue){if(!SS||!text)return;const L=scriptLang(text);if(L&&!natV(L)&&tts){tts.add([{text:text.slice(0,1900),...speakOpts(text)}]).catch(()=>{});return}const u=new SpeechSynthesisUtterance(text.slice(0,3000));const v=(L&&natV(L))||voiceFor(S.set.accent)||voiceFor('en-IN')||voiceFor('en-GB')||null;if(v){u.voice=v;u.lang=v.lang}else u.lang=S.set.accent;u.rate=+S.set.rate||1;
  accN++;u.onstart=()=>{speaking=true;setState()};u.onend=u.onerror=()=>{accN=Math.max(0,accN-1);if(!accN){speaking=false;setState()}};if(!queue)SS.cancel();SS.speak(u)}
 function accStop(){if(SS){SS.cancel();accN=0;speaking=false;setState()}}
 /* ---------------- chat ---------------- */
 let raf=0;
-function paint(a){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const b=document.querySelector(`.msg[data-id="${a.id}"] .body`);if(!b||!a.text||a.text==='Thinking...')return;
+function paint(a){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const el=document.querySelector(`.msg[data-id="${a.id}"]`);if(!el)return;const d=el.querySelector('.think');if(d)fillThink(d,a);const b=el.querySelector('.body');if(!b||!a.text||a.text==='Thinking...')return;
  const lg=$('#log');const near=lg.scrollHeight-lg.scrollTop-lg.clientHeight<160;md(a.text,b);if(near)lg.scrollTop=lg.scrollHeight})}
-function finish(a){delete a.pending;if(a.text==='Thinking...')a.text='';busy=false;ctrl=null;save();setState();updSend();
+function finish(a){delete LIVE[a.id];if(a.think&&!a.tms)a.tms=Date.now()-a.t;delete a.pending;if(a.text==='Thinking...')a.text='';busy=false;ctrl=null;save();setState();updSend();
  const el=document.querySelector(`.msg[data-id="${a.id}"]`);if(el)el.replaceWith(msgEl(a))}
 const PEND={};
-async function ask(text){if(S.view!=='chat'){S.view='chat';show()}const m=mode();const list=S.chats[m.id]||(S.chats[m.id]=[]);
- list.push({id:uid(),role:'user',text,t:Date.now()});const a={id:uid(),role:'ai',text:'',t:Date.now(),pending:true};list.push(a);save();renderLog();
+async function ask(text,o={}){if(S.view!=='chat'){S.view='chat';show()}const m=mode();const list=S.chats[m.id]||(S.chats[m.id]=[]);
+ list.push({id:uid(),role:'user',text,t:Date.now(),files:o.files,ctx:o.ctx});const a={id:uid(),role:'ai',text:'',t:Date.now(),pending:true,web:webOn(m)};LIVE[a.id]=a;list.push(a);save();renderLog();
  busy=true;setState();updSend();const t0=performance.now();let first=0;spoken=0;inCode=false;
- log('info',`Asked ${mName(m)}${webOn(m)?' with live web':''}`);
+ log('info',`Asked ${mName(m)}${a.web?' with live web':''}`);
  if(DESK){a.t0=t0;PEND[a.id]=a;try{send({type:'chat',id:a.id,text,mode:m.id})}catch(e){a.err='The desktop app is not connected.';delete PEND[a.id];finish(a)}return}
- ctrl=new AbortController();
+ ctrl=new AbortController();const th=thinkOn()&&!LV.on;
+ const take=raw=>{const p=splitThink(raw);a.think=p.think;a.text=p.ans;if(p.ans&&!a.tms)a.tms=Date.now()-a.t};
  try{const sample=await sampleP;if(!sample)throw{message:'The AI is not available in this view. Open this page on claude.ai, or run the desktop version.'};
-  if(S.set.speak){if(tts)tts.stop();accStop()}
-  const opts={cache:false,signal:ctrl.signal,modelTier:S.depth,onText:({text})=>{if(text==='Thinking...')return;if(!first)first=performance.now()-t0;a.text=text;paint(a);streamSpeak(text,false)}};
-  if(webOn(m))opts.webSearch=true;
-  const r=await sample(buildMsgs(m,list.slice(0,-1)),opts);a.text=r.text;a.sources=r.sources||[];lats.push(first||performance.now()-t0);
+  if(S.set.speak||LV.on){if(tts)tts.stop();accStop()}
+  const opts={cache:false,signal:ctrl.signal,modelTier:LV.on&&S.depth!=='complex'?(m.id==='markets'?'default':'quick'):(m.id==='markets'&&S.depth==='default'?'complex':S.depth),onText:({text})=>{if(text==='Thinking...')return;if(!first)first=performance.now()-t0;take(text);paint(a);if(a.text)streamSpeak(a.text,false)}};
+  if(a.web)opts.webSearch=true;if(o.images&&o.images.length)opts.images=o.images;
+  let r;try{r=await sample(buildMsgs(m,list.slice(0,-1),th),opts)}catch(e){if(ctrl.signal.aborted||opts.modelTier==='quick')throw e;log('warn','Retrying with the standard model');opts.modelTier=opts.modelTier==='complex'?'default':'quick';r=await sample(buildMsgs(m,list.slice(0,-1),th),opts)}take(r.text);if(!a.text&&a.think){a.text=a.think;a.think=null}a.sources=r.sources||[];lats.push(first||performance.now()-t0);
   streamSpeak(a.text,true);log('ok',`Answered in ${fmtLat(performance.now()-t0)}`);
- }catch(e){if(ctrl&&ctrl.signal.aborted){if(!a.text||a.text==='Thinking...'){a.text='';a.err='Stopped.'}}else{a.err=errMsg(e);if(e&&e.text)a.text=e.text;log('err',a.err)}}
+ }catch(e){if(ctrl&&ctrl.signal.aborted){if(!a.text||a.text==='Thinking...'){a.text='';a.err='Stopped.'}}else{a.err=errMsg(e);if(e&&e.text)take(e.text);log('err',a.err)}}
  finally{finish(a)}}
 function stopAll(){if(DESK){try{send({type:'stop'})}catch(e){}return}if(ctrl)ctrl.abort();if(tts)tts.stop();accStop()}
+
+/* ---------------- thinking view ---------------- */
+const LIVE={};
+function thinkOn(){return S.set.think!==false&&!DESK}
+const THINK_RULE='Before the answer, show your reasoning inside <reasoning></reasoning> tags: 3 to 6 short lines, each starting with "- ", covering what the user really needs, the key facts or data you are using, your approach, and a check or trade-off. Plain sentences under 20 words, no headings, in the same language as the answer. Then close the tag and write the answer, opening with a clear first sentence. Never mention the tags.';
+function splitThink(raw){const s=String(raw||''),t=s.replace(/^\s+/,''),O='<reasoning>',C='</reasoning>';
+ if(!t.startsWith('<'))return{think:null,ans:s,open:false};
+ if(O.startsWith(t))return{think:'',ans:'',open:true};
+ if(!t.startsWith(O))return{think:null,ans:s,open:false};
+ const rest=t.slice(O.length),k=rest.indexOf(C);
+ if(k<0){let th=rest;const p=th.lastIndexOf('<');if(p>=0&&C.startsWith(th.slice(p)))th=th.slice(0,p);return{think:th,ans:'',open:true}}
+ return{think:rest.slice(0,k),ans:rest.slice(k+C.length).replace(/^\s+/,''),open:false}}
+function stripThink(raw){const p=splitThink(raw);return p.open?(p.think||''):p.ans}
+const stepsOf=t=>String(t||'').split('\n').map(l=>l.replace(/^\s*(?:[-*•–]|\d+[.)])\s*/,'').replace(/\*\*/g,'').trim()).filter(Boolean);
+function secs(ms){return ms==null?'':ms<10000?(ms/1000).toFixed(1)+'s':Math.round(ms/1000)+'s'}
+/* neural network view: an animated network that fires while Berry thinks */
+const NN={list:new Set(),raf:0,still:matchMedia('(prefers-reduced-motion: reduce)').matches};
+const NNPAL={think:['#5ce1ff','#a78bfa'],reason:['#a78bfa','#ff7eb6'],write:['#4ff0b4','#5ce1ff'],review:['#ffd36e','#ff7eb6'],listening:['#5ce1ff','#4ff0b4'],speaking:['#4ff0b4','#a78bfa'],thinking:['#a78bfa','#5ce1ff'],idle:['#5c6f99','#5c6f99'],paused:['#5c6f99','#5c6f99'],done:['#5ce1ff','#a78bfa']};
+function nnMake(cv,o={}){const n={cv,ctx:cv.getContext('2d'),ring:!!o.ring,layers:o.layers||[5,9,12,9,4],phase:'think',act:0.6,boost:0,sig:[],nodes:[],edges:[],w:0,h:0,t0:performance.now(),fired:0,stat:o.stat||null,on:true};
+ n.build=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width||!r.height)return false;if(r.width===n.w&&r.height===n.h)return true;n.w=r.width;n.h=r.height;cv.width=r.width*d;cv.height=r.height*d;n.ctx.setTransform(d,0,0,d,0,0);n.nodes=[];n.edges=[];n.sig=[];
+  const L=n.layers;L.forEach((k,li)=>{const col=[];for(let i=0;i<k;i++){let x,y;if(n.ring){const R=Math.min(n.w,n.h)*(0.2+li*0.11),a=(i/k)*Math.PI*2+li*0.4;x=n.w/2+Math.cos(a)*R;y=n.h/2+Math.sin(a)*R}else{const pad=18;x=pad+(n.w-pad*2)*(li/(L.length-1));const top=14,bot=n.h-22;y=top+(bot-top)*((i+0.5)/k)}col.push({x,y,bx:x,by:y,e:0,ph:Math.random()*6.28,li})}n.nodes.push(col)});
+  for(let li=0;li<L.length-1;li++)n.nodes[li].forEach(a=>n.nodes[li+1].forEach(b=>{if(Math.random()<(n.ring?0.3:0.55))n.edges.push({a,b,w:0.3+Math.random()*0.7})}));return true};
+ n.pulse=(k=1)=>{n.boost=Math.min(1,n.boost+0.12*k)};
+ n.set=(ph,act)=>{n.phase=ph;if(act!=null)n.act=act};
+ n.spawn=()=>{const fwd=!(n.ring&&n.phase==='speaking');const li=fwd?0:n.layers.length-2;const pool=n.edges.filter(e=>e.a.li===li);if(!pool.length)return;const e=pool[Math.random()*pool.length|0];n.sig.push({e,p:0,v:0.012+Math.random()*0.02,fwd})};
+ n.step=now=>{const c=n.ctx,t=(now-n.t0)/1000;if(!n.build())return;const dt=Math.min(4,Math.max(0.5,(now-(n.lt||now-16.7))/16.7));n.lt=now;const [c1,c2]=NNPAL[n.phase]||NNPAL.think;const act=Math.min(1,n.act+n.boost);n.boost*=0.96;
+  c.clearRect(0,0,n.w,n.h);
+  for(const col of n.nodes)for(const p of col){p.x=p.bx+Math.sin(t*0.9+p.ph)*1.6;p.y=p.by+Math.cos(t*0.7+p.ph)*1.6;p.e*=Math.pow(0.93,dt)}
+  c.lineWidth=0.6;c.strokeStyle=c1;for(const e of n.edges){c.globalAlpha=0.06+0.10*e.w*act+(e.a.e+e.b.e)*0.12;c.beginPath();c.moveTo(e.a.x,e.a.y);c.lineTo(e.b.x,e.b.y);c.stroke()}
+  if(!NN.still){const rate=act*(n.ring?3:5)*dt;for(let i=0;i<rate;i++)if(Math.random()<0.55)n.spawn()}
+  const keep=[];for(const s of n.sig){s.p+=s.v*(0.6+act)*dt;const a=s.fwd?s.e.a:s.e.b,b=s.fwd?s.e.b:s.e.a;
+   if(s.p>=1){b.e=Math.min(1,b.e+0.45);n.fired++;const more=s.fwd?b.li<n.layers.length-1:b.li>0;if(more&&Math.random()<0.75){const pool=n.edges.filter(x=>s.fwd?x.a===b:x.b===b);if(pool.length)keep.push({e:pool[Math.random()*pool.length|0],p:0,v:s.v,fwd:s.fwd})}continue}
+   const q=Math.max(0,s.p-0.25),tx=a.x+(b.x-a.x)*q,ty=a.y+(b.y-a.y)*q,x=a.x+(b.x-a.x)*s.p,y=a.y+(b.y-a.y)*s.p;const g=c.createLinearGradient(tx,ty,x,y);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,c2);c.globalAlpha=0.9;c.strokeStyle=g;c.lineWidth=1.4;c.beginPath();c.moveTo(tx,ty);c.lineTo(x,y);c.stroke();c.fillStyle='#fff';c.globalAlpha=0.95;c.beginPath();c.arc(x,y,1.3,0,6.29);c.fill();keep.push(s)}
+  n.sig=keep.slice(-260);
+  for(const col of n.nodes)for(const p of col){const r=2+p.e*2.2;if(p.e>0.05){c.globalAlpha=Math.min(0.55,p.e*0.45);c.fillStyle=c2;c.beginPath();c.arc(p.x,p.y,r*2.4,0,6.29);c.fill()}c.globalAlpha=0.35+Math.min(0.65,p.e);c.fillStyle=p.e>0.3?'#fff':c1;c.beginPath();c.arc(p.x,p.y,r,0,6.29);c.fill()}
+  c.globalAlpha=1;if(n.stat&&now-(n.ls||0)>250){n.ls=now;const sec=Math.max(0.25,t);n.stat.textContent=`${(n.fired/1000).toFixed(1)}k activations · ${Math.round(n.fired/sec)}/s`}};
+ NN.list.add(n);nnLoop();return n}
+function nnLoop(){if(NN.raf)return;const tick=now=>{NN.raf=0;let any=false;for(const n of NN.list){if(!n.cv.isConnected){if(n.seen||!n.on)NN.list.delete(n);else any=true;continue}n.seen=1;if(!n.on)continue;if(!n.cv.getClientRects().length)continue;any=true;n.step(now)}if(any&&!NN.still)NN.raf=requestAnimationFrame(tick)};NN.raf=requestAnimationFrame(tick)}
+function nnStop(n){if(n){n.on=false;NN.list.delete(n)}}
+const NEUR='<svg class="neur" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7L12 4M5 7l7 5M5 17l7-5M5 17l7 3M12 4l7 8M12 12h7M12 20l7-8"/><circle cx="5" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="19" cy="12" r="2.4"/></svg>';
+function phase(m){if(!m.pending)return'done';if(m.rv)return'review';if(m.kind==='img'?m.raw:m.text)return'write';return m.think?'reason':'think'}
+function thinkEl(m){const d=E('details');d.className='think';d.open=!!m.pending||!!m.thOpen;
+ d.innerHTML=`<summary>${NEUR}<span class="tl"></span><span class="tt"></span><svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="nnwrap"><canvas class="nn" aria-hidden="true"></canvas><span class="nnstat"></span><div class="nnlab" aria-hidden="true"><span>Input</span><span>Embed</span><span>Attention</span><span>Reason</span><span>Output</span></div></div><div class="stage"></div><ol class="steps"></ol>`;
+ d.addEventListener('toggle',()=>{if(!m.pending)m.thOpen=d.open});fillThink(d,m);return d}
+function fillThink(d,m){const ph=phase(m),st=stepsOf(m.think),img=m.kind==='img';d.classList.toggle('run',ph!=='done');
+ if(ph!=='done'){if(!d._nn||!d._nn.on){const cv=d.querySelector('canvas.nn');if(cv)d._nn=nnMake(cv,{stat:d.querySelector('.nnstat')})}if(d._nn){d._nn.set(ph,ph==='think'?0.55:ph==='reason'?0.8:0.7);const L=(m.text||'').length+(m.think||'').length+(m.raw||'').length;if(L>(d._nl||0)){d._nn.pulse(Math.min(3,(L-(d._nl||0))/20));d._nl=L}nnLoop()}}else if(d._nn){nnStop(d._nn);d._nn=null}
+ const tl=d.querySelector('.tl');tl.replaceChildren();const b=E('b');
+ if(ph==='done'){b.textContent=`Thought for ${secs(m.tms)}`;tl.append(b);if(st.length)tl.append(` · ${st.length} step${st.length>1?'s':''}`);if(m.rvd)tl.append(m.fixed?' · reviewed and polished':' · reviewed')}
+ else{b.textContent=ph==='review'?'Reviewing':ph==='write'?(img?'Drawing':'Answering'):'Thinking';tl.append(b,' · '+(ph==='review'?'checking text, layout and finish':ph==='think'?(m.web?'searching the web and thinking':'working it out'):ph==='reason'?'reasoning step by step':img?'drawing your image':'writing the answer'))}
+ d.querySelector('.tt').textContent=ph==='done'?'':secs(Date.now()-m.t);
+ const L=[['think','Think'],['reason','Reason'],['write',img?'Draw':'Answer']].concat(img&&(m.rv||revOn())?[['review','Review']]:[]),ix=L.findIndex(x=>x[0]===ph);
+ d.querySelector('.stage').innerHTML=ph==='done'?'':L.map(([k,l],i)=>`<span class="${i<ix?'ok':i===ix?'on':''}">${i<ix?'✓ ':''}${l}</span>`).join('');
+ const ol=d.querySelector('.steps');while(ol.children.length>st.length)ol.lastChild.remove();
+ st.forEach((x,i)=>{let li=ol.children[i];if(!li){li=E('li');ol.append(li)}if(li.textContent!==x)li.textContent=x;li.classList.toggle('cur',ph==='reason'&&i===st.length-1)})}
+
+/* ---------------- image studio ---------------- */
+let imgOn=false,refId=null,iraf=0,lastFrame=0,entBox=null,imgOK=false;
+const revOn=()=>!DESK&&imgOK&&S.set.review!==false;
+/* built-in fonts: loaded from the page's own files and embedded into each image, so text renders exactly in the preview, PNG and SVG */
+const F64={},FOK={},IU=new Map();
+function f64(u){return F64[u]||(F64[u]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const a=new Uint8Array(b);let t='';for(let i=0;i<a.length;i+=32768)t+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return FOK[u]=btoa(t)}).catch(()=>{delete F64[u];return''}))}
+const usedFonts=x=>FONTS.filter(o=>new RegExp('\\b'+o.f+'\\b','i').test(x));
+const faceOf=(o,d)=>`@font-face{font-family:'${o.f}';font-style:${o.i?'italic':'normal'};font-weight:${o.w};src:url(data:font/woff2;base64,${d}) format('woff2')}`;
+const withCss=(x,css)=>css?String(x).replace(/<svg\b[^>]*>/,q=>q+'<style>'+css+'</style>'):x;
+async function svgFull(x){const fs=usedFonts(x);if(!fs.length)return x;const ds=await Promise.all(fs.map(o=>f64(o.u)));return withCss(x,fs.map((o,i)=>ds[i]?faceOf(o,ds[i]):'').join(''))}
+function svgFast(x){const fs=usedFonts(x);fs.forEach(o=>{if(!FOK[o.u])f64(o.u)});return withCss(x,fs.filter(o=>FOK[o.u]).map(o=>faceOf(o,FOK[o.u])).join(''))}
+const blobURL=x=>URL.createObjectURL(new Blob([x],{type:'image/svg+xml'}));
+function imgSet(im,m){const c=IU.get(m.id);if(c&&c.s===m.svg){im.src=c.u;return}const svg=m.svg;
+ svgFull(svg).then(full=>{if(m.svg!==svg)return;const k=IU.get(m.id);if(k&&k.s===svg){im.src=k.u;return}if(k)URL.revokeObjectURL(k.u);const u=blobURL(full);IU.set(m.id,{s:svg,u});im.src=u})}
+function renderStyles(){$('#styleRow').innerHTML=STY.map(x=>`<button type="button" class="sty" role="radio" aria-checked="${(S.ist||'auto')===x.id}" data-s="${x.id}"><i style="background:${x.sw}"></i>${x.l}</button>`).join('');$('#imgSize').value=S.isz||'auto'}
+const IMGRX=/^\s*(?:please\s+|pls\s+|can you\s+|could you\s+)?(?:create|make|generate|draw|design|render|paint|sketch|illustrate|produce)\b[^?\n]{0,90}?\b(?:image|picture|pic|photo|poster|illustration|logo|banner|thumbnail|infographic|diagram|flowchart|visual|mock-?up|wireframe|wallpaper|artwork|graphic|icon|cover|flyer|cartoon|drawing)s?\b/i;
+const isImgAsk=t=>IMGRX.test(t);
+const svgURL=x=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);
+function ent(n){entBox=entBox||E('textarea');entBox.innerHTML='&'+n+';';const v=entBox.value;return v==='&'+n+';'?'':v}
+function fixSvg(x){x=String(x).replace(/<\?xml[^>]*>/i,'').replace(/<!DOCTYPE[^>]*>/i,'');
+ x=x.replace(/&([a-zA-Z][a-zA-Z0-9]{1,30});/g,(q,n)=>{if(/^(amp|lt|gt|quot|apos)$/.test(n))return q;const c=ent(n);return c?'&#'+c.codePointAt(0)+';':'&amp;'+n+';'});
+ x=x.replace(/&(?!(?:[a-zA-Z][a-zA-Z0-9]*|#\d+|#x[0-9a-fA-F]+);)/g,'&amp;');
+ return x.replace(/<svg\b([^>]*)>/,(q,at)=>{let y=at;if(!/\sxmlns\s*=/.test(y))y=' xmlns="http://www.w3.org/2000/svg"'+y;if(/xlink:/.test(x)&&!/xmlns:xlink/.test(y))y=' xmlns:xlink="http://www.w3.org/1999/xlink"'+y;return'<svg'+y+'>'})}
+function closeSvg(x){let t=String(x).replace(/<!--(?![\s\S]*?-->)[\s\S]*$/,'');const lt=t.lastIndexOf('<'),gt=t.lastIndexOf('>');if(lt>gt)t=t.slice(0,lt);
+ const st=[],re=/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<(\/?)([A-Za-z][\w:.-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g;let m;
+ while((m=re.exec(t))){if(!m[2]||m[4]==='/')continue;if(m[1]){const i=st.lastIndexOf(m[2]);if(i>=0)st.length=i}else st.push(m[2])}
+ return t+st.reverse().map(n=>'</'+n+'>').join('')}
+function cleanSvg(src){const x=fixSvg(src);let doc=new DOMParser().parseFromString(x,'image/svg+xml');
+ if(doc.getElementsByTagName('parsererror').length){doc=new DOMParser().parseFromString(closeSvg(x),'image/svg+xml');if(doc.getElementsByTagName('parsererror').length)return null}
+ const root=doc.documentElement;if(!root||root.localName!=='svg')return null;
+ const BAD=/^(script|foreignobject|iframe|embed|object|image|feimage|audio|video|animate|set|animatetransform|animatemotion|animatecolor|handler|listener)$/i;
+ const scrub=el=>{for(const at of [...el.attributes]){const n=at.name.toLowerCase(),v=at.value;if(n.startsWith('on')||((/(^|:)href$/.test(n)||n==='src')&&!/^\s*#/.test(v))||/url\(\s*['"]?(?!#)/i.test(v)||/javascript:/i.test(v))el.removeAttribute(at.name)}
+  for(const c of [...el.children]){if(BAD.test(c.localName)){c.remove();continue}if(c.localName==='style')c.textContent=c.textContent.replace(/@import[^;]*;?/gi,'').replace(/url\(\s*['"]?(?!#)[^)]*\)/gi,'none');scrub(c)}};
+ scrub(root);return new XMLSerializer().serializeToString(root)}
+function svgDims(x){x=String(x);const m=x.match(/<svg\b[^>]*?viewBox\s*=\s*["']\s*([-\d.]+)[\s,]+([-\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i);if(m&&+m[3]>0&&+m[4]>0)return{w:+m[3],h:+m[4],vb:true};
+ const w=x.match(/<svg\b[^>]*?\swidth\s*=\s*["']?([\d.]+)/i),h=x.match(/<svg\b[^>]*?\sheight\s*=\s*["']?([\d.]+)/i);return w&&h?{w:+w[1],h:+h[1]}:null}
+function arOf(x){const d=svgDims(x);return d?`${d.w}/${d.h}`:''}
+async function toPng(svg,max,type){svg=await svgFull(svg);const d=svgDims(svg)||{w:1200,h:800};const k=max?Math.min(1,max/Math.max(d.w,d.h)):Math.min(2,4096/Math.max(d.w,d.h));const W=Math.round(d.w*k),H=Math.round(d.h*k);
+ const x=svg.replace(/<svg\b([^>]*)>/,(q,at)=>{let y=at.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,'');if(!d.vb)y+=` viewBox="0 0 ${d.w} ${d.h}"`;return`<svg${y} width="${W}" height="${H}">`});
+ const im=new Image();im.src=svgURL(x);await im.decode();const c=E('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);
+ return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('png')),type||'image/png',.9))}
+const slugify=x=>String(x||'image').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g,'').trim().replace(/[\s_]+/g,'-').slice(0,48)||'image';
+const fname=(m,ext)=>`berry-${slugify(m.text||m.prompt)}.${ext}`;
+function canSave(){return !!dl||!(window.claude&&window.claude.use)}
+async function saveFile(name,blob){if(dl){try{await dl.save({filename:name,data:blob});toast('Saved '+name)}catch(e){if(!(e&&e.code==='declined'))toast(e&&e.code==='rate_limited'?'Another save is still waiting for you.':'The file could not be saved here.')}return}
+ const u=URL.createObjectURL(blob),a=E('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+async function dlPng(m){if(!m.svg)return;let b;try{b=await toPng(m.svg)}catch(e){toast('PNG export isn\'t possible here, so here is the SVG.');return saveFile(fname(m,'svg'),new Blob([m.svg],{type:'image/svg+xml'}))}saveFile(fname(m,'png'),b)}
+async function dlSvg(m){if(m.svg)saveFile(fname(m,'svg'),new Blob([await svgFull(m.svg)],{type:'image/svg+xml'}))}
+function findMsg(id){for(const k in S.chats){const x=(S.chats[k]||[]).find(y=>y.id===id);if(x)return x}return null}
+function openLb(m){if(!m||!m.svg)return;const d=$('#lbDlg');imgSet($('#lbImg'),m);$('#lbImg').alt=m.text||'Generated image';$('#lbCap').textContent=m.text||'';d.dataset.id=m.id;d.querySelectorAll('[data-lb]').forEach(b=>b.hidden=!canSave());d.showModal()}
+function placeholder(){const m=mode();$('#inp').placeholder=refId?'Describe the change, e.g. “make the background darker”':imgOn?`Describe an image for ${mName(m)}…`:`Ask ${NM()} about ${mName(m).toLowerCase()}…`}
+function setImg(on){imgOn=!!on;$('#imgBtn').setAttribute('aria-pressed',imgOn);$('#imgOpts').hidden=!imgOn;if(imgOn)renderStyles();if(imgOn&&bg){bg=false;$('#bgBtn').setAttribute('aria-pressed',false);updSend()}if(!imgOn)endRefine();placeholder()}
+function startRefine(m){if(!m.svg)return;refId=m.id;S.ist=m.sty||S.ist||'auto';S.isz=m.sz&&m.sz!=='auto'?m.sz:'auto';renderStyles();if(!imgOn)setImg(true);$('#refName').textContent=m.text||'this image';$('#refBar').hidden=false;placeholder();$('#inp').focus()}
+function endRefine(){if(!refId)return;refId=null;$('#refBar').hidden=true;placeholder()}
+function figEl(m){const f=E('figure');f.className='gen'+(m.pending?' run':'');const fr=E('div');fr.className='gframe'+(m.svg?' drawn':'');if(m.ar)fr.style.setProperty('--ar',m.ar);
+ const im=E('img');im.alt=m.text||m.prompt||'Generated image';im.hidden=!m.svg;if(m.svg)imgSet(im,m);fr.append(im);
+ if(m.pending)fr.insertAdjacentHTML('beforeend',`<div class="ph"><span>${m.rv?'Reviewing every detail…':'Composing your image…'}</span></div><div class="scan"></div>`);
+ else if(!m.svg)fr.insertAdjacentHTML('beforeend',`<div class="ph"><span>${m.gone?'Image removed to save space':'No image'}</span></div>`);
+ f.append(fr);if(m.text&&!m.pending){const c=E('figcaption');c.textContent=m.text;f.append(c)}return f}
+function paintImg(a){if(iraf)return;iraf=requestAnimationFrame(()=>{iraf=0;const el=document.querySelector(`.msg[data-id="${a.id}"]`);if(!el)return;const d=el.querySelector('.think');if(d)fillThink(d,a);
+ const fr=el.querySelector('.gframe');if(!fr||!a.raw)return;const ar=arOf(a.raw);if(ar)fr.style.setProperty('--ar',ar);
+ const lb=fr.querySelector('.ph span');if(lb)lb.textContent=`Drawing · ${(a.raw.match(/<[a-zA-Z]/g)||[]).length} shapes`;
+ const now=performance.now();if(now-lastFrame<260&&!a.done)return;lastFrame=now;
+ const url=blobURL(svgFast(closeSvg(fixSvg(a.raw)))),im=new Image();im.onload=()=>{const t=fr.querySelector('img');if(t&&a.pending&&!a.rv){const old=t.dataset.fu;t.src=url;t.dataset.fu=url;t.hidden=false;fr.classList.add('drawn');if(old)setTimeout(()=>URL.revokeObjectURL(old),1500)}else URL.revokeObjectURL(url)};im.onerror=()=>URL.revokeObjectURL(url);im.src=url})}
+function pruneImgs(){const all=[];for(const k in S.chats)for(const x of S.chats[k]||[])if(x.svg)all.push(x);all.sort((p,q)=>p.t-q.t);let tot=all.reduce((n,x)=>n+x.svg.length,0);while(tot>1.6e6&&all.length>1){const x=all.shift();tot-=x.svg.length;x.svg=null;x.gone=true}}
+function sizeLine(sz,base){if(base&&base.svg&&(!sz||sz==='auto')){const d=svgDims(base.svg);return d?`keep the same canvas, ${d.w}x${d.h}.`:'keep the same canvas size.'}
+ const z=SIZES[sz];if(z)return`exactly ${z[0]}x${z[1]} (${z[2]}).`;
+ return'choose the best fit: 1080x1350 for posters, flyers and most social posts; 1080x1080 for square posts, quote cards and icons; 1080x1920 for stories; 1600x900 for slides, dashboards, diagrams, banners and wide scenes; 1200x1800 for book covers.'}
+function styleLine(sty){const x=styOf(sty);return x.a?`${x.l}. ${x.a}`:'choose the style that best fits the request and the field.'}
+const CRAFT=`Craft rules:
+- Composition: one strong focal point, a clear reading order, balanced negative space, safe margins of at least 6% of the width, and everything aligned to an 8px grid.
+- Typography: at most three sizes plus small labels. Big headlines are set tight (letter-spacing -0.01em to -0.03em for sans, line-height about 1.0 to 1.1, one <text> or <tspan> per line). Small labels can be letter-spaced capitals. Before placing any text, estimate its width (characters × font size × the factor above) and make it fit its space with 10% to spare; split long text over several lines. Text never overlaps other text and never crosses the canvas edge.
+- Colour: a cohesive palette of 4 to 6 colours that suits the subject, with text contrast of at least 4.5:1 against what is behind it.
+- Background: never flat and empty unless the style asks for it. Use a rich gradient, a gradient mesh (3 to 5 large circles in palette colours blurred with feGaussianBlur stdDeviation 60 to 140, in a filter with x="-50%" y="-50%" width="200%" height="200%"), a studio sweep with a soft spotlight, or a scene.
+- Depth and finish: soft shadows (feDropShadow with dy 10 to 30, stdDeviation 16 to 40, flood-opacity 0.15 to 0.35), subtle highlights, glows only for neon or light, and for rich styles a fine grain over everything: <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter> on a full-canvas rect at opacity 0.05 to 0.08.
+- Objects: draw real, recognisable things with smooth, confident Bézier paths, built from layered shapes with gradients for form, a crisp highlight and a soft contact shadow. Products look like studio renders: simple, elegant silhouettes, symmetrical where the real product is, with clean labels. Prefer simple, perfect forms over detailed, wobbly ones.
+- People: never attempt realistic faces. If people are essential, use stylish flat silhouettes, hands, or simple line-art figures.
+- Charts get clean axes, light gridlines, direct labels and a short takeaway title. UI mock-ups get a realistic device or browser frame with believable content. Diagrams get aligned boxes, clear arrows and even spacing.
+- Figures: use real numbers only if the user gave them or you found them with web search; otherwise show no specific numbers, or label the visual "Illustrative".
+- Technical: one self-contained <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 W H" width="W" height="H">. Give every gradient and filter a unique id and define it in <defs> before use. Escape & as &amp; and < as &lt; in text. No <script>, <foreignObject>, <image>, links, external URLs, @import, animation or comments. Keep the SVG between about 7,000 and 20,000 characters.`;
+function imgPrompt(m,text,base,hist,sty,sz,fresh){const st=S.set,cfg=IMG[m.id]||IMG.custom;
+ const role=m.id==='custom'?(st.cfield||'a specialist in the field the user has chosen'):m.role;
+ const scope=m.id==='custom'?(st.cfield||'the specialist field the user has chosen'):cfg.scope;
+ const others=MODES.filter(x=>x.id!==m.id).map(mName).join(', ');
+ const ctx=hist.filter(x=>x.text&&!x.err&&!x.pending).slice(-4).map(x=>(x.role==='user'?'User: ':'Assistant: ')+(x.kind==='img'?'(made an image: '+x.text+')':String(x.text).slice(0,700))).join('\n');
+ return `[Image studio instructions]
+You are the image studio of ${NM()}, the user's personal assistant, working as an award-winning art director and illustrator. Current mode: ${mName(m)}. Here you work as ${role}.
+You create ONE finished, portfolio-quality image, written as SVG code. It must look like the work of a top design studio, never like clip art or a quick sketch.
+This mode only makes images about: ${scope}. Formats that suit it: ${cfg.kinds}.
+If the request is not about this field, do not draw. Reply with only this one line: OUTSIDE: <a friendly sentence saying it is outside ${mName(m)} mode and naming the mode that fits> (other modes: ${others}).
+
+Otherwise reply in exactly this order, with nothing else:
+<reasoning>
+- 4 to 6 short lines: the big idea, the composition and focal point, the palette (hex codes), the fonts and sizes, the key elements, and a check that every piece of text fits
+</reasoning>
+<svg ...>...</svg>
+<caption>a short title for the image, under 12 words</caption>
+
+Art direction for ${mName(m)}: ${cfg.art}
+Style: ${styleLine(sty)}
+Canvas: ${sizeLine(sz,base)}
+
+${FONTGUIDE}
+
+${CRAFT}
+- Language for any words in the image and the caption: ${langLine()}
+[End of instructions]
+${ctx?`\nRecent conversation, for context:\n${ctx}\n`:''}${fresh?'\nThe user wants a new version: make a fresh take with a clearly different composition and palette from earlier versions, in the same style.\n':''}${base&&base.svg?`\nThe user wants to change this existing image. Return the complete updated SVG: keep everything that works and change what they ask.\n${base.svg.slice(0,60000)}\n`:''}
+User request: ${text}`}
+async function review(a,m,sample,tier,text){a.rv=true;const el=document.querySelector(`.msg[data-id="${a.id}"]`);if(el)el.replaceWith(msgEl(a));
+ const lbl=t=>{const x=document.querySelector(`.msg[data-id="${a.id}"] .ph span`);if(x)x.textContent=t};
+ try{const png=await toPng(a.svg,1024,'image/jpeg'),d=svgDims(a.svg)||{w:1200,h:800};let raw='';
+  const p=`[Image review]
+You are the art director of a top design studio. The attached picture is a render of an image you just made as SVG for this request: "${text}". Mode: ${mName(m)}. Style: ${styleLine(a.sty)} Canvas: ${d.w}x${d.h}.
+Study the render closely and check:
+1. Text: anything cut off, overflowing its space or the canvas, overlapping other text or shapes, too small to read, or low in contrast.
+2. Layout: misaligned or cramped elements, awkward empty areas, an unbalanced composition, or a weak hierarchy.
+3. Craft: shapes that look wobbly, distorted, broken or amateur, clashing colours, or anything that does not look premium.
+If it is already excellent with no visible flaws, reply with exactly: OK
+Otherwise reply with only the complete improved SVG at the same size, fixing every flaw and lifting the overall quality while keeping what already works, followed by <caption>a short title, under 12 words</caption>. No reasoning and no other text.
+${FONTGUIDE}
+No <script>, <foreignObject>, <image>, links, external URLs, @import, animation or comments. Escape & as &amp; and < as &lt; in text.
+Current SVG:
+${a.svg}`;
+  const r=await sample(p,{cache:false,signal:ctrl.signal,modelTier:tier,images:[png],onText:({text:t})=>{if(t==='Thinking...')return;raw=t;const i=raw.indexOf('<svg');if(i>=0)lbl(`Polishing · ${(raw.slice(i).match(/<[a-zA-Z]/g)||[]).length} shapes`)}});
+  raw=(r&&r.text)||raw;const i=raw.indexOf('<svg'),j=raw.indexOf('</svg>',i);a.rvd=true;
+  if(i>=0&&j>i){const c=cleanSvg(raw.slice(i,j+6));if(c&&c.length>a.svg.length*.4){a.svg=c;a.ar=arOf(c);a.fixed=true;const cap=raw.slice(j+6).match(/<caption>([\s\S]*?)(?:<\/caption>|$)/i),t=cap&&cap[1].replace(/<[^>]*>/g,'').trim().slice(0,140);if(t)a.text=t;log('ok','Image polished after review')}}
+  else log('ok','Image passed review')}
+ catch(e){a.rvd=false;if(!(ctrl&&ctrl.signal.aborted))log('warn','Image review skipped: '+errMsg(e))}
+ finally{a.rv=false}}
+async function makeImage(text,o={}){const refImgs=o.images||[];if(S.view!=='chat'){S.view='chat';show()}const m=mode();const list=S.chats[m.id]||(S.chats[m.id]=[]);
+ const base=!o.fresh&&refId?list.find(x=>x.id===refId&&x.svg):null;endRefine();const hist=list.slice();
+ const sty=o.s||S.ist||'auto',sz=o.z||S.isz||'auto';
+ list.push({id:uid(),role:'user',text:o.fresh?'New version · '+text:text,t:Date.now(),img:true,files:o.files});
+ const a={id:uid(),role:'ai',kind:'img',text:'',prompt:text,sty,sz:base&&sz==='auto'?(base.sz||'auto'):sz,t:Date.now(),pending:true,web:webOn(m)};LIVE[a.id]=a;list.push(a);save();renderLog();
+ busy=true;setState();updSend();ctrl=new AbortController();log('info',`Image in ${mName(m)}: ${text.slice(0,60)}`);
+ const take=raw=>{const p=splitThink(raw);a.think=p.think;const rest=p.open?'':p.think==null?String(raw):p.ans;
+  const q=rest.match(/^\s*OUTSIDE:\s*([\s\S]*)/);if(q){a.out=q[1].trim();return}
+  const i=rest.indexOf('<svg');if(i<0)return;if(!a.tms)a.tms=Date.now()-a.t;const j=rest.indexOf('</svg>',i);a.raw=j<0?rest.slice(i):rest.slice(i,j+6);a.done=j>=0;
+  if(j>=0){const c=rest.slice(j+6).match(/<caption>([\s\S]*?)(?:<\/caption>|$)/i);if(c)a.text=c[1].replace(/<[^>]*>/g,'').trim().slice(0,140)}};
+ const tier=S.depth==='quick'?'default':'complex';let sample=null;
+ try{let r;const pr=imgPrompt(m,text,base,hist,sty,sz,o.fresh);
+  if(DESK)r=await complete(pr,{mode:m.id,depth:'default'});
+  else{sample=await sampleP;if(!sample)throw{message:'The AI is not available in this view. Open this page on claude.ai.'};
+   const opts={cache:false,signal:ctrl.signal,modelTier:tier,onText:({text:t})=>{if(t==='Thinking...')return;take(t);paintImg(a)}};if(a.web)opts.webSearch=true;if(refImgs.length&&imgOK)opts.images=refImgs;
+   r=await sample(o.ctx?o.ctx+'\n\n'+pr+(refImgs.length?'\nThe user attached the picture(s) above as reference: use them for the subject, layout, colours or style as the request says.':''):pr+(refImgs.length?'\nThe user attached picture(s) as reference: use them for the subject, layout, colours or style as the request says.':''),opts)}
+  take(r&&r.text||'');a.sources=(r&&r.sources)||[];
+  if(a.out){a.kind='';a.text=a.out;a.sources=[]}
+  else if(a.raw){const c=cleanSvg(a.raw);if(!c)throw{message:'The image came out broken. Try again, or describe it a little differently.'};a.svg=c;a.ar=arOf(c);if(!a.text)a.text=text.slice(0,80);
+   if((r&&r.truncated)||!a.done)a.err='The image was cut short, so parts may be missing. A simpler design usually fixes it.';
+   else if(sample&&revOn()&&!ctrl.signal.aborted)await review(a,m,sample,tier,text);
+   log('ok','Image ready: '+a.text);if(S.set.speak)speak('Here is your image: '+a.text)}
+  else throw{message:'No image came back. Try describing it a little differently.'};
+ }catch(e){if(ctrl&&ctrl.signal.aborted)a.err='Stopped.';else{if(e&&e.text)take(e.text);a.err=errMsg(e);log('err','Image failed: '+a.err)}
+  if(a.raw&&!a.svg){const c=cleanSvg(a.raw);if(c){a.svg=c;a.ar=arOf(c)}}}
+ finally{delete a.pending;delete a.raw;delete a.done;delete a.out;delete a.rv;delete LIVE[a.id];if(!a.tms)a.tms=Date.now()-a.t;busy=false;ctrl=null;pruneImgs();save();setState();updSend();
+  const el=document.querySelector(`.msg[data-id="${a.id}"]`);if(el)el.replaceWith(msgEl(a));const lg=$('#log');lg.scrollTop=lg.scrollHeight}}
+function applyLook(){document.documentElement.dataset.look=S.set.look==='soft'?'soft':'fx'}
 
 /* ---------------- background tasks ---------------- */
 const CTRL={};
@@ -690,7 +1214,7 @@ async function complete(prompt,o){if(DESK)return rpc('complete',{prompt,mode:o.m
  const sample=await sampleP;if(!sample)throw{message:'The AI is not available in this view.'};const opts={cache:false,signal:o.signal,modelTier:o.depth||'default'};if(o.web)opts.webSearch=true;if(o.onText)opts.onText=o.onText;return sample(prompt,opts)}
 async function run(t){t.status='running';t.start=Date.now();t.err='';renderTasks();const c=CTRL[t.id]=new AbortController();
  try{const r=await complete(sys(mById(t.mode))+'\n\nThis is a background task. Complete it fully and return a finished, well-structured deliverable (headings, lists and tables where useful). Do not ask follow-up questions; state any assumptions briefly at the top.\n\nTask: '+t.text,{mode:t.mode,web:t.web,depth:t.depth,signal:c.signal});
-  t.result=r.text;t.sources=r.sources||[];t.status='done';t.open=true;log('ok','Task done: '+tTitle(t));toast('Task finished: '+tTitle(t),'Open',()=>document.body.classList.add('dr'))}
+  t.result=stripThink(r.text);t.sources=r.sources||[];t.status='done';t.open=true;log('ok','Task done: '+tTitle(t));toast('Task finished: '+tTitle(t),'Open',()=>document.body.classList.add('dr'))}
  catch(e){t.status='error';t.err=c.signal.aborted?'Cancelled.':errMsg(e);log('err','Task failed: '+t.err)}
  finally{t.end=Date.now();delete CTRL[t.id];save();renderTasks();pump()}}
 function renderTasks(){const box=$('#taskList');const n=S.tasks.filter(t=>t.status==='running'||t.status==='queued').length;$('#badge').hidden=!n;$('#badge').textContent=n;
@@ -938,13 +1462,15 @@ $('#cfm').addEventListener('close',()=>{alert=false;setState()});$('#cfm').addEv
 /* ---------------- start-up ---------------- */
 if(DESK){connect();connQ.push(()=>{store=deskStore();if(S.view==='markets')openMarkets()})}
 else{
- sampleP.then(async s=>{if(s){try{webOK=!!(await s.limits()).webSearch}catch(e){}log(webOK?'ok':'warn',webOK?'AI ready with live web search':'AI ready (no web search here)')}else log('warn','AI not available in this view');show()});
+ sampleP.then(async s=>{if(s){try{const L=await s.limits();webOK=!!L.webSearch;imgOK=!!L.images}catch(e){}log(webOK?'ok':'warn',webOK?'AI ready with live web search':'AI ready (no web search here)')}else log('warn','AI not available in this view');show()});
  use('tts').then(t=>{tts=t;$('#spkRow').hidden=!canSpeak();voiceUI();if(!t){renderLog();return}t.onState(({state})=>{speaking=state==='speaking'||state==='paused';setState()});renderLog()});
- use('dictation').then(d=>{if(!d)d=webDict();dict=d;$('#micBtn').hidden=!d;$('#hearLang').hidden=!d;$('#autoRow').hidden=!d;if(!d)return;greet();
-  d.onPartial(({text})=>{partial=text;showDict()});d.onFinal(({text})=>{base=(base+' '+text).trim();partial='';dictated=true;showDict()});
+ use('dictation').then(d=>{const wd=!d;if(!d)d=webDict();dict=d;$('#micBtn').hidden=!d;$('#hearLang').hidden=!d||!wd;$('#autoRow').hidden=!d;if(!d)return;greet();
+  $('#liveBtn').hidden=DESK;
+  d.onPartial(({text})=>{if(LV.on)return livePartial(text);partial=text;showDict()});d.onFinal(({text})=>{if(LV.on)return liveFinal(text);base=(base+' '+text).trim();partial='';dictated=true;showDict()});
   d.onState(({state,reason})=>{listening=state==='listening';$('#micBtn').setAttribute('aria-pressed',listening);setState();
+   if(LV.on){if(state==='idle'&&!LV.ignore&&!LV.muted)lvSet('idle',reason==='viewer_stopped'?'Mic stopped. Tap the orb to talk.':reason==='hidden'?'Paused while the page was hidden. Tap the orb.':'Tap the orb to talk');else if(state==='listening'&&!LV.ignore&&!LV.muted)lvSet('listening');return}
    if(!listening&&dictated&&S.set.auto&&!['hidden','error','not_granted'].includes(reason)&&$('#inp').value.trim()){dictated=false;submit()}})});
- use('downloads').then(d=>{dl=d});
+ use('downloads').then(d=>{dl=d;if(d&&!busy)renderLog()});
  use('db').then(db=>{store=db?dbStore(db):localStore();renderInv()});
 }
 
@@ -968,12 +1494,78 @@ function mic(){if(DESK){try{send({type:'listen'})}catch(e){toast('The desktop ap
  dict.start().catch(e=>{if(e&&e.code==='not_granted'){$('#micBtn').hidden=true;dict=null;toast('Voice input was declined. You can keep typing.')}else if(!(e&&e.code==='dismissed'))toast('Voice input could not start.')})}
 function core(){if(speaking||serverState==='speaking'){if(tts)tts.stop();accStop();if(DESK)stopAll();return}if(DESK||dict)mic();else $('#inp').focus()}
 
+/* ---------------- files ---------------- */
+const ATT=[];const TXT=/\.(txt|md|csv|tsv|json|js|ts|jsx|tsx|py|java|c|cpp|cs|go|rs|rb|php|sql|html|css|xml|ya?ml|log|ini)$/i;
+let pdfP=null;
+function loadPdf(){return pdfP||(pdfP=new Promise((res,rej)=>{const sc=E('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=()=>{const L=window.pdfjsLib;if(!L)return rej();L.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(L)};sc.onerror=()=>{pdfP=null;rej()};document.head.append(sc)}))}
+async function pdfText(f){const L=await loadPdf();const doc=await L.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let out='';
+ for(let i=1;i<=Math.min(doc.numPages,60)&&out.length<120000;i++){const pg=await doc.getPage(i);const c=await pg.getTextContent();out+=`\n[Page ${i}]\n`+c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')}return out.trim()}
+async function addFiles(list){for(const f of list){if(ATT.length>=8){toast('You can add up to 8 files at a time.');break}
+  const kb=f.size>1e6?(f.size/1e6).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1e3))+' KB';
+  if(/^image\//.test(f.type)){if(!imgOK&&!DESK){toast('Pictures can only be read on claude.ai.');continue}if(f.size>15e6){toast(f.name+' is too big (max 15 MB).');continue}ATT.push({k:'image',n:f.name||'image.png',b:f,u:URL.createObjectURL(f),kb});renderAtts();continue}
+  const it={k:'text',n:f.name,kb,t:null,busy:true};ATT.push(it);renderAtts();
+  try{if(/\.pdf$/i.test(f.name)||f.type==='application/pdf')it.t=await pdfText(f);else if(TXT.test(f.name)||/^text\//.test(f.type)||f.type==='application/json')it.t=await f.text();else throw 0;
+   if(!it.t||!it.t.trim())throw 0;if(it.t.length>120000){it.t=it.t.slice(0,120000);toast(f.name+' is long, so Berry reads the first part.')}}
+  catch(e){ATT.splice(ATT.indexOf(it),1);toast(`Couldn't read ${f.name}. Try a picture, PDF or text file.`)}
+  it.busy=false;renderAtts()}}
+function renderAtts(){const r=$('#attRow');r.hidden=!ATT.length;r.replaceChildren(...ATT.map((a,i)=>{const d=E('div');d.className='att';
+  if(a.k==='image'){const im=E('img');im.src=a.u;im.alt='';d.append(im)}else{const fi=E('span');fi.className='fi';fi.innerHTML=ic('file');d.append(fi)}
+  const n=E('span');n.textContent=a.n;const sm=E('small');sm.textContent=a.busy?'reading…':a.kb;const x=E('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove '+a.n);x.onclick=()=>{if(a.u)URL.revokeObjectURL(a.u);ATT.splice(i,1);renderAtts()};d.append(n,sm,x);return d}));updSend()}
+function takeAtts(){const ok=ATT.filter(a=>!a.busy);const o={images:ok.filter(a=>a.k==='image').map(a=>a.b),files:ok.map(a=>({k:a.k,n:a.n})),ctx:ok.filter(a=>a.k==='text').map(a=>`[Attached file: ${a.n}]\n<<<\n${a.t}\n>>>`).join('\n\n')};
+ for(const a of ATT)if(a.u)setTimeout(()=>URL.revokeObjectURL(a.u),60000);ATT.length=0;renderAtts();if(!o.files.length)delete o.files;if(!o.ctx)delete o.ctx;return o}
+$('#attBtn').addEventListener('click',()=>$('#fileIn').click());
+$('#fileIn').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
+{const c=$('#composer');c.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();c.classList.add('drop')}});c.addEventListener('dragleave',()=>c.classList.remove('drop'));
+ c.addEventListener('drop',e=>{c.classList.remove('drop');if(e.dataTransfer?.files?.length){e.preventDefault();addFiles([...e.dataTransfer.files])}});
+ $('#inp').addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();addFiles(fs)}})}
+
+/* ---------------- live conversation ---------------- */
+const LV={on:false,buf:'',tm:0,ignore:false,muted:false,st:'',said:''};
+function lvSet(st,msg){LV.st=st;if(!LV.nn||!LV.nn.on){const cv=$('.lvnn');if(cv)LV.nn=nnMake(cv,{ring:true,layers:[10,14,18]})}if(LV.nn){LV.nn.set(st,{thinking:0.95,speaking:0.6,listening:0.25}[st]??0.05);nnLoop()}$('#liveDlg').dataset.s=st;$('#lvSt').textContent=msg||{listening:'Listening… just talk',thinking:'Thinking…',speaking:'Speaking… tap the orb to interrupt',paused:'Mic paused',idle:'Tap the orb to talk'}[st]||''}
+const HING=/\b(hai|hain|kya|nahi|nahin|aap|tum|mein|main|ka|ki|ke|ko|bhi|kaise|kyun|accha|acha|theek|haan|hum|yeh|woh|kar|karo|raha|rahi|hoga|chahiye)\b/i;
+function lvLang(t){const L=S.set.liveLang||'';if(L==='gu')return'gu-IN';if(L==='mr')return'mr-IN';if(L==='hi')return'hi-IN';
+ if(/[\u0A80-\u0AFF]/.test(t))return'gu-IN';if(/[\u0900-\u097F]/.test(t))return S.set.lang==='mr'||/\b(आहे|आहेत|नाही|मला|तुम्ही|काय|आणि)\b/.test(t)?'mr-IN':'hi-IN';
+ if(L==='en')return S.set.accent||'en-IN';if(S.set.lang==='hinglish'||((t.match(new RegExp(HING.source,'gi'))||[]).length>=2))return'hi-IN';return S.set.accent||'en-IN'}
+function lvVoice(lang){const v=voiceFor(lang)||(lang==='mr-IN'?voiceFor('hi-IN'):null)||(lang.startsWith('en')?voiceFor('en-IN')||voiceFor('en-GB')||voiceFor('en-US'):null);return v}
+function lvUtter(t){if(!LV.vl)LV.vl=lvLang(t);const lang=LV.vl;const nv=voiceFor(lang);if(!lang.startsWith('en')&&!(nv&&/natural|online|neural/i.test(nv.name))&&tts){if(listening&&dict)dict.stop().catch(()=>{});LV.cv=1;tts.add([{text:t.slice(0,1900),language:lang.slice(0,2),voice:S.set.ivoice||'rounded',rate:+S.set.rate||1}]).catch(()=>{});return}const u=new SpeechSynthesisUtterance(t.slice(0,3000));const v=lvVoice(lang);if(v){u.voice=v;u.lang=v.lang}else u.lang=lang;u.rate=+S.set.rate||1;try{SS.speak(u)}catch(e){}}
+function liveSay(t){const c=plain(String(t)).trim();if(!c)return;LV.said=c;const s=c.length>240?'…'+c.slice(-240):c;$('#lvSay').textContent=s;if(LV.st!=='speaking'&&busy)lvSet('speaking')}
+function liveStart(){if(!dict||DESK){toast('Live conversation needs voice input, which works in Chrome or Edge on claude.ai.');return}
+ if(busy)stopAll();if(tts)tts.stop();accStop();LV.on=true;LV.buf='';LV.ignore=false;LV.muted=false;$('#lvYou').textContent='';$('#lvSay').textContent='';$('#lvMode').textContent=mName(mode())+' mode';
+ $('#lvLang').value=S.set.liveLang||'';LV.pend='';$('#lvVoice').innerHTML=ACCENTS.filter(([c])=>c.startsWith('en')).map(([c,n])=>`<option value="${c}">${esc(n)}${voiceFor(c)?'':' (not on this device)'}</option>`).join('');$('#lvVoice').value=S.set.accent||'en-IN';$('#lvIv').value=S.set.ivoice||'rounded';$('#lvRate').value=String([0.8,0.9,1,1.1,1.25].reduce((a,b)=>Math.abs(b-(+S.set.rate||1))<Math.abs(a-(+S.set.rate||1))?b:a));$('#lvMute').textContent='Pause mic';const d=$('#liveDlg');if(!d.open)d.show();lvSet('idle','Starting the mic…');liveListen()}
+function lvAuto(){const lang=S.set.liveLang;(lang?dict.start({language:lang}):dict.start()).then(()=>{if(LV.on&&!LV.ignore)lvSet('listening')}).catch(()=>{})}
+function liveListen(){const lang=S.set.liveLang;const p=lang?dict.start({language:lang}):dict.start();
+ p.then(()=>{if(LV.on&&!LV.ignore){lvSet('listening');clearTimeout(LV.hint);LV.hint=setTimeout(()=>{if(LV.on&&LV.st==='listening'&&!LV.buf&&!LV.part)$('#lvYou').textContent='I can’t hear anything yet. Check that your microphone is on and allowed for claude.ai, or pick your language above.'},9000)}}).catch(e=>{if(!LV.on)return;const c=e&&e.code;
+  if(c==='unavailable'&&lang){lvSet('idle','That language isn’t available for voice here. Pick Auto language, then tap the orb.')}
+  else if(c==='not_granted'){lvSet('idle','The microphone was blocked. Allow it for this page, then tap the orb.')}
+  else lvSet('idle','Tap the orb to start talking.')})}
+function liveEnd(){LV.on=false;clearTimeout(LV.tm);LV.buf='';if(dict&&listening)dict.stop().catch(()=>{});if(busy)stopAll();if(tts)tts.stop();accStop();const d=$('#liveDlg');if(d.open)d.close()}
+function livePartial(t){if(LV.ignore&&!LV.muted)lvBarge(t);if(LV.ignore||LV.muted)return;$('#lvYou').textContent=(LV.buf+' '+t).trim();if(LV.st!=='listening')lvSet('listening');if(!t)return;LV.part=t;clearTimeout(LV.tm);LV.tm=setTimeout(()=>{if(LV.part&&!LV.ignore){LV.buf=(LV.buf+' '+LV.part).trim();LV.part='';liveTurn()}},1000)}
+function liveFinal(t){LV.part='';if(LV.ignore&&!LV.muted&&lvBarge(t)){LV.part='';}else if(LV.ignore||LV.muted)return;LV.buf=(LV.buf+' '+t).replace(/\s+/g,' ').trim();$('#lvYou').textContent=LV.buf;clearTimeout(LV.tm);LV.tm=setTimeout(liveTurn,450)}
+function lvBarge(t){const w=String(t||'').toLowerCase().split(/\s+/).filter(x=>x.length>1);if(w.length<3||LV.st!=='speaking'||LV.cv)return false;const said=(LV.said||'').toLowerCase();const echo=w.filter(x=>said.includes(x)).length;if(echo/w.length>0.3)return false;
+ LV.tid=(LV.tid||0)+1;if(ctrl)ctrl.abort();try{SS&&SS.cancel()}catch(e){}if(tts)tts.stop();accStop();LV.pend='';LV.ignore=false;LV.buf='';lvSet('listening','Go ahead, I\'m listening…');return true}
+async function liveTurn(){const q=LV.buf.trim();LV.buf='';if(!q||!LV.on)return;const tid=LV.tid=(LV.tid||0)+1;LV.first=1;LV.vl='';LV.ignore=true;$('#lvYou').textContent='You: '+q;$('#lvSay').textContent='';lvSet('thinking');
+ await ask(q);if(!LV.on||LV.tid!==tid)return;const m=(S.chats[mode().id]||[]).slice(-1)[0];if(m&&m.err&&m.err!=='Stopped.'){$('#lvSay').textContent=m.err;LV.vl='en-IN';lvUtter('Sorry, that did not go through. Please say it again.')}
+ lvSet('speaking');let calm=0;while(LV.on&&LV.tid===tid&&calm<2){await new Promise(r=>setTimeout(r,250));const talking=speaking||(SS&&SS.speaking);calm=talking?0:calm+1}
+ if(!LV.on||LV.tid!==tid)return;await new Promise(r=>setTimeout(r,120));if(LV.tid!==tid)return;LV.ignore=false;LV.buf='';if(LV.muted)return lvSet('paused');lvSet(listening?'listening':'idle',listening?'':LV.cv?(LV.tip?'Tap the orb to reply':'Tap the orb to reply. Tip: open Berry in Microsoft Edge for natural Indian voices and fully hands-free talk.'):'Tap the orb to talk');if(LV.cv){LV.tip=1;if(!listening&&!LV.muted)lvAuto()}LV.cv=0}
+$('#liveBtn').addEventListener('click',liveStart);
+$('#lvEnd').addEventListener('click',liveEnd);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&LV.on&&!(speaking||(SS&&SS.speaking)))liveEnd()});
+$('#lvOrb').addEventListener('click',()=>{if(!LV.on)return;if(LV.st==='speaking'||LV.st==='thinking'){stopAll();LV.ignore=false;LV.buf='';LV.muted=false;$('#lvMute').textContent='Pause mic';lvSet(listening?'listening':'idle');if(!listening)liveListen();return}
+ if(!listening){LV.muted=false;$('#lvMute').textContent='Pause mic';liveListen()}else if((LV.buf+(LV.part||'')).trim()){clearTimeout(LV.tm);if(LV.part){LV.buf=(LV.buf+' '+LV.part).trim();LV.part=''}liveTurn()}});
+$('#lvMute').addEventListener('click',()=>{if(!LV.on)return;if(LV.muted){LV.muted=false;$('#lvMute').textContent='Pause mic';if(!listening)liveListen();else lvSet('listening')}else{LV.muted=true;LV.buf='';clearTimeout(LV.tm);$('#lvMute').textContent='Resume mic';lvSet('paused')}});
+$('#lvVoice').addEventListener('change',e=>{S.set.accent=e.target.value;save()});
+$('#lvIv').addEventListener('change',e=>{S.set.ivoice=e.target.value;save()});
+$('#lvRate').addEventListener('change',e=>{S.set.rate=+e.target.value;save()});
+$('#lvLang').addEventListener('change',e=>{S.set.liveLang=e.target.value;save();if(LV.on&&listening){dict.stop().catch(()=>{});lvSet('idle','Language changed. Tap the orb to keep talking.')}});
+
 /* ---------------- events ---------------- */
 const grow=()=>{const i=$('#inp');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,180)+'px'};
 function submit(){const i=$('#inp');const text=i.value.trim();
  if(bg){if(text){createTask(text);i.value='';base='';grow()}return}
  if(busy){stopAll();return}
- if(!text)return;if(listening&&dict)dict.stop().catch(()=>{});i.value='';base='';partial='';grow();ask(text)}
+ if(!text&&!ATT.length)return;if(listening&&dict)dict.stop().catch(()=>{});i.value='';base='';partial='';grow();
+ const at=takeAtts(),q=text||(at.images.length?'Describe what you see in the attached file.':'Summarise the attached file and tell me what matters.');
+ if(imgOn||refId||isImgAsk(q))makeImage(q,at);else ask(q,at)}
 $('#composer').addEventListener('submit',e=>{e.preventDefault();submit()});
 $('#inp').addEventListener('input',grow);
 $('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}});
@@ -985,7 +1577,14 @@ document.querySelector('.nv[data-view=inventory]').addEventListener('click',()=>
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(bg)createTask(b.dataset.q);else if(!busy)ask(b.dataset.q)});
 $('#webBtn').addEventListener('click',()=>{const m=mode();S.web[m.id]=!webOn(m);save();show()});
-$('#bgBtn').addEventListener('click',()=>{bg=!bg;$('#bgBtn').setAttribute('aria-pressed',bg);updSend();if(bg)toast('Background on — your next request runs as a task.')});
+$('#imgBtn').addEventListener('click',()=>{setImg(!imgOn);if(imgOn)toast(`Image mode on: describe an image for ${mName(mode())}.`)});
+$('#refX').addEventListener('click',()=>{endRefine();$('#inp').focus()});
+$('#ichips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||busy)return;const c=(IMG[mode().id]||IMG.custom).chips[+b.dataset.i];if(c)makeImage(c.t,{s:c.s,z:c.z})});
+$('#styleRow').addEventListener('click',e=>{const b=e.target.closest('.sty');if(!b)return;S.ist=b.dataset.s;save();renderStyles()});
+$('#imgSize').addEventListener('change',e=>{S.isz=e.target.value;save()});
+$('#lbClose').addEventListener('click',()=>$('#lbDlg').close());
+$('#lbDlg').addEventListener('click',e=>{const d=$('#lbDlg');if(e.target===d){d.close();return}const b=e.target.closest('[data-lb]');if(!b)return;const m=findMsg(d.dataset.id);if(m)b.dataset.lb==='png'?dlPng(m):dlSvg(m)});
+$('#bgBtn').addEventListener('click',()=>{bg=!bg;$('#bgBtn').setAttribute('aria-pressed',bg);if(bg&&imgOn)setImg(false);updSend();if(bg)toast('Background on — your next request runs as a task.')});
 const dep=$('#depth');dep.value=S.depth;dep.addEventListener('change',()=>{S.depth=dep.value;save()});
 let clr=0;$('#clearBtn').addEventListener('click',()=>{const s=$('#clearBtn span');if(!(S.chats[S.mode]||[]).length)return;
  if(!clr){s.textContent='Tap again to clear';clr=setTimeout(()=>{s.textContent='Clear chat';clr=0},3000);return}
@@ -1000,9 +1599,10 @@ $('#anBtn').addEventListener('click',analyze);
 $('#zCap').value=S.sz.cap??'';$('#zRisk').value=S.sz.risk??'';
 ['zCap','zRisk','zStop','zEntry'].forEach(id=>$('#'+id).addEventListener('input',e=>{e.target.dataset.touched='1';size()}));size();
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){toast('Copy was blocked by the browser.')}}
-$('#msgs').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
+$('#msgs').addEventListener('click',e=>{const gi=e.target.closest('.gframe img');if(gi){const mm=findMsg(gi.closest('.msg').dataset.id);if(mm&&!mm.pending)openLb(mm);return}const b=e.target.closest('[data-act]');if(!b)return;
  if(b.dataset.act==='ccopy')return copy(b.closest('.code').querySelector('code').textContent);
  const id=b.closest('.msg').dataset.id;const m=(S.chats[S.mode]||[]).find(x=>x.id===id);if(!m)return;
+ const act=b.dataset.act;if(act==='png')return dlPng(m);if(act==='svg')return dlSvg(m);if(act==='full')return openLb(m);if(act==='edit')return startRefine(m);if(act==='again'){if(!busy)makeImage(m.prompt,{s:m.sty,z:m.sz,fresh:1});return}
  if(b.dataset.act==='copy')copy(m.text);if(b.dataset.act==='speak'){if(speaking){if(tts)tts.stop();accStop()}else speak(m.text)}});
 $('#taskList').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
  if(b.dataset.act==='ccopy')return copy(b.closest('.code').querySelector('code').textContent);
@@ -1015,10 +1615,10 @@ $('#taskList').addEventListener('click',e=>{const b=e.target.closest('[data-act]
 $('#taskList').addEventListener('submit',e=>{const f=e.target.closest('.fu');if(!f)return;e.preventDefault();const i=f.querySelector('input');const q=i.value.trim();if(!q)return;const t=S.tasks.find(x=>x.id===f.closest('.task').dataset.id);if(!t||(t.thread||[]).some(x=>x.pending))return;i.value='';followUp(t,q)});
 $('#drawerBtn').addEventListener('click',()=>document.body.classList.toggle('dr'));$('#drClose').addEventListener('click',()=>document.body.classList.remove('dr'));
 /* settings */
-const dlg=$('#dlg');const F={sName:'name',sUser:'user',sLang:'lang',sEng:'eng',sAccent:'accent',sLen:'len',sCName:'cname',sCField:'cfield',sVoice:'voice',sRate:'rate'};
-$('#setBtn').addEventListener('click',()=>{for(const k in F)$('#'+k).value=S.set[F[k]];$('#sSpeak').checked=S.set.speak;$('#sAuto').checked=S.set.auto;$('#rateV').textContent=(+S.set.rate).toFixed(2)+'×';fillAccents();$('#sAccent').value=S.set.accent;voiceUI();dlg.showModal()});
+const dlg=$('#dlg');const F={sLook:'look',sName:'name',sUser:'user',sLang:'lang',sEng:'eng',sAccent:'accent',sLen:'len',sCName:'cname',sCField:'cfield',sVoice:'voice',sRate:'rate',sContacts:'contacts'};
+$('#setBtn').addEventListener('click',()=>{for(const k in F)$('#'+k).value=S.set[F[k]];$('#sSpeak').checked=S.set.speak;$('#sThink').checked=S.set.think!==false;$('#sReview').checked=S.set.review!==false;$('#sAuto').checked=S.set.auto;$('#rateV').textContent=(+S.set.rate).toFixed(2)+'×';fillAccents();$('#sAccent').value=S.set.accent;voiceUI();dlg.showModal()});
 $('#dlgClose').addEventListener('click',()=>dlg.close());dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-dlg.addEventListener('input',()=>{for(const k in F)S.set[F[k]]=k==='sRate'?+$('#'+k).value:$('#'+k).value.trim();S.set.speak=$('#sSpeak').checked;S.set.auto=$('#sAuto').checked;$('#rateV').textContent=(+S.set.rate).toFixed(2)+'×';voiceUI();save()});
+dlg.addEventListener('input',()=>{for(const k in F)S.set[F[k]]=k==='sRate'?+$('#'+k).value:$('#'+k).value.trim();S.set.speak=$('#sSpeak').checked;S.set.think=$('#sThink').checked;S.set.review=$('#sReview').checked;S.set.auto=$('#sAuto').checked;applyLook();$('#rateV').textContent=(+S.set.rate).toFixed(2)+'×';voiceUI();save()});
 function voiceUI(){const acc=DESK||useAcc();$('#engRow').hidden=DESK||!tts||!SS;$('#accSet').hidden=!(acc&&(DESK||SS));$('#voiceSet').hidden=DESK||!tts||acc;$('#vPrev').hidden=!(DESK||canSpeak());$('#spkRow').hidden=!(DESK||canSpeak());
  if(DESK)$('#accNote').textContent='Desktop app: uses your computer\'s voices for this accent, or Microsoft neural voices for every accent if you set tts_engine: edge in config.yaml.'}
 $('#vPrev').addEventListener('click',()=>{const t=`Hello${S.set.user?' '+S.set.user:''}! I'm ${NM()}. This is how I sound.`;if(DESK){try{send({type:'settings',accent:S.set.accent});send({type:'say',text:t})}catch(e){}return}
@@ -1037,10 +1637,12 @@ const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleString([],{
  document.querySelectorAll('.task.s-running').forEach(n=>{const t=S.tasks.find(x=>x.id===n.dataset.id);if(t)n.querySelector('.el').textContent=elT(t)});
  $('#sys').innerHTML=DESK?(M?`<b>This computer</b><br>CPU ${Math.round(M.cpu)}% · RAM ${Math.round(M.ram)}%${M.gpu!=null?' · GPU '+Math.round(M.gpu)+'%':''}<br>↓ ${Math.round(M.net_down||0)} KB/s · ↑ ${Math.round(M.net_up||0)} KB/s${M.battery!=null?'<br>Battery '+Math.round(M.battery)+'%':''}`:'<b>Desktop app</b><br>Connecting…'):`<b>${esc(NM())}</b> in the cloud<br>${webOK?'Live web search on':'Live web search off'}${lats.length?'<br>Avg reply '+fmtLat(lats.reduce((a,b)=>a+b)/lats.length):''}`};
 setInterval(tick,1000);
+setInterval(()=>{for(const id in LIVE){const d=document.querySelector(`.msg[data-id="${id}"] .think .tt`);if(d)d.textContent=secs(Date.now()-LIVE[id].t)}},100);
 if(DESK)setInterval(()=>{if(!$('#vMarkets').hidden&&!document.hidden)loadQuotes(true)},60000);
-show();renderLog();renderTasks();updSend();setState();tick();
+applyLook();show();renderLog();renderTasks();updSend();setState();tick();
 log('ok',`${NM()} is ready`);
 }
 </script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
